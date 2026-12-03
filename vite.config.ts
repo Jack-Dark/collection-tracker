@@ -50,7 +50,7 @@ const config = defineConfig(({ mode }) => {
           host: 'https://collectiontracker.app',
         },
       }),
-      // ! react's vite plugin must come after start's vite plugin
+      // ! viteReact plugin must come after tanstackStart plugin
       viteReact(),
       netlify(),
       isDevMode &&
