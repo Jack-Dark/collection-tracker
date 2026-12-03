@@ -15,10 +15,10 @@ const meta = {
     const { notify, notifyError, notifyWarning } = useNotifications();
 
     return (
-      <div className="w-200">
+      <div className="w-dvw">
         <Notifications />
 
-        <div className="pt-40 flex gap-4 justify-center">
+        <div className="pt-40 flex gap-4 justify-center flex-wrap">
           <Button
             onClick={() => {
               notify('Success notification example.');
@@ -42,6 +42,17 @@ const meta = {
           >
             Toggle Error
           </Button>
+          <Button
+            onClick={() => {
+              notifyError('Error notification example.', {
+                closeOthersOfType: true,
+                keepOpen: true,
+              });
+            }}
+            variant="alert"
+          >
+            Toggle Keep Open Error
+          </Button>
         </div>
       </div>
     );
@@ -52,7 +63,7 @@ const meta = {
   },
   // This component will have an automatically generated Autodocs entry: https://storybook.js.org/docs/writing-docs/autodocs
   tags: ['autodocs'],
-  title: 'Example/Notification',
+  title: 'Notification',
 } satisfies Meta<typeof Notifications>;
 
 export default meta;

@@ -13,7 +13,7 @@ export const appHotkeys = defineAppHotkeys({
     hotkey: hotkeys.new,
     meta: { group: 'App', name: 'New record' },
     options: {
-      conflictBehavior: 'replace',
+      conflictBehavior: 'allow',
       ignoreInputs: false,
       preventDefault: true,
       stopPropagation: true,
