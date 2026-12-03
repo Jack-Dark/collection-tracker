@@ -30,7 +30,7 @@ export const TableSettingsMenu = (props: TableSettingsMenuPropsDef) => {
           return (
             <Popover
               aria-label="Table settings"
-              Description="Table settings"
+              description="Table settings"
               isTriggerButton
               Trigger={() => {
                 return (

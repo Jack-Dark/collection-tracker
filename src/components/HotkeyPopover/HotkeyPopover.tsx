@@ -14,7 +14,7 @@ export const HotkeyPopover = ({
 }: PropsWithChildren<
   { hotkey: keyof typeof hotkeys } & Omit<
     PopoverPropsDef,
-    'Description' | 'Trigger'
+    'description' | 'Trigger'
   >
 >) => {
   const formatHotkey = useFormatForDisplay();
@@ -22,7 +22,7 @@ export const HotkeyPopover = ({
 
   return (
     <Popover
-      Description={`Hotkey: ${formattedSaveHotkey}`}
+      description={`Hotkey: ${formattedSaveHotkey}`}
       isTriggerButton
       Trigger={children}
       {...rest}

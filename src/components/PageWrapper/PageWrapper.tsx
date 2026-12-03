@@ -101,7 +101,7 @@ export const PageWrapper = (props: PageWrapperPropsDef) => {
             <div className="flex gap-2 md:gap-4">
               <Popover
                 aria-label="Buy me a coffee"
-                Description="Buy me a coffee!"
+                description="Buy me a coffee!"
                 Trigger={() => {
                   return (
                     <a
@@ -118,7 +118,7 @@ export const PageWrapper = (props: PageWrapperPropsDef) => {
 
               <Popover
                 aria-label="View GitHub"
-                Description="This project is open source!"
+                description="This project is open source!"
                 Trigger={() => {
                   return (
                     <a

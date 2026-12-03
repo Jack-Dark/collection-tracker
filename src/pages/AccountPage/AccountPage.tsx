@@ -164,7 +164,7 @@ export const AccountPage = () => {
 
                                 {user.emailVerified && (
                                   <Popover
-                                    Description="Email Verified"
+                                    description="Email Verified"
                                     Trigger={() => {
                                       return (
                                         <VerifiedIcon
