@@ -1,12 +1,15 @@
 import type { ButtonSizeDef, ButtonVariantDef } from './Button.types';
 
-export const getBtnSizeClass = (size: ButtonSizeDef) => {
+export const getBtnSizeClass = (size: ButtonSizeDef | undefined) => {
   switch (size) {
     case 'xs':
       return 'btn-xs';
 
     case 'sm':
       return 'btn-sm';
+
+    case 'md':
+      return 'btn-md';
 
     case 'lg':
       return 'btn-lg';
@@ -21,7 +24,7 @@ export const getBtnSizeClass = (size: ButtonSizeDef) => {
       return 'btn-custom';
 
     default:
-      return 'btn-md';
+      return 'btn-sm md:btn-md';
   }
 };
 

@@ -26,7 +26,7 @@ export const Button = ({
       {...rest}
       className={twMerge(
         'btn',
-        size ? getBtnSizeClass(size) : 'btn-sm md:btn-md',
+        getBtnSizeClass(size),
         getBtnVariantClass(variant),
         'flex items-center justify-center gap-2',
         className,

@@ -1,13 +1,17 @@
 import type { ButtonProps as MuiButtonProps } from '@base-ui/react';
-import type { ReactNode, PropsWithChildren } from 'react';
+import type { ReactNode, PropsWithChildren, ButtonHTMLAttributes } from 'react';
 
 import type { ObjectValues } from '#/types';
 
-import type { buttonVariants, iconPositions } from './Button.constants';
+import type {
+  buttonSizes,
+  buttonVariants,
+  iconPositions,
+} from './Button.constants';
 
 export type ButtonVariantDef = (typeof buttonVariants)[number];
 
-export type ButtonSizeDef = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'custom';
+export type ButtonSizeDef = (typeof buttonSizes)[number];
 
 export type ButtonPropsDef = Omit<MuiButtonProps, 'form'> & {
   className?: string;
@@ -17,7 +21,7 @@ export type ButtonPropsDef = Omit<MuiButtonProps, 'form'> & {
   /** Applies standardized padding, font-size, and line-height styling. `'custom'` does not apply any. */
   size?: ButtonSizeDef;
   /** Set to `'submit'` for form submission. */
-  type?: 'button' | 'submit';
+  type?: ButtonHTMLAttributes<unknown>['type'];
   variant?: ButtonVariantDef;
 } & (
     | {
