@@ -45,6 +45,7 @@ No. Well, no AI IDE coding tools like Claude or Copilot, but it wouldn't be 100%
 
 # Remaining To Do List Items
 - [x] Setup Vitest.
+  - I'm still working on getting the test coverage up, but everything is fully configured.
 - [ ] Get public feedback.
 - [ ] Add Swagger for API documentation
   - This is currently on the backburner as I ended up stripping out the API code as it was causing me some confusion during development alongside the actual DB requests. I will probably add a public API back in just as a way to practice building one, but it's unlikely to be utilized at all, so it's low on the list.
