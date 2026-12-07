@@ -4,10 +4,13 @@ import { admin, lastLoginMethod } from 'better-auth/plugins';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
 
 import { db } from '#/api/db/db';
-import { sendAccountDeletedEmailServerFn } from '#/api/routes/emails/send-account-deleted-email/send-account-deleted-email.serverFn';
-import { sendDeleteAccountVerificationEmailServerFn } from '#/api/routes/emails/send-delete-account-verification-email/send-delete-account-verification-email.serverFn';
-import { sendResetPasswordEmailServerFn } from '#/api/routes/emails/send-reset-password-email/send-reset-password-email.serverFn';
-import { sendVerificationEmailServerFn } from '#/api/routes/emails/send-verification-email/send-verification-email.serverFn';
+import { resend, resendEmailFrom } from '#/api/routes/emails/resend.configs';
+import { sendAccountDeletedEmailSchema } from '#/api/routes/emails/send-account-deleted-email/send-account-deleted-email.schema';
+import { getVerificationEmailTemplateString } from '#/api/routes/emails/send-account-deleted-email/send-account-deleted-email.template';
+import { sendDeleteAccountVerificationEmailSchema } from '#/api/routes/emails/send-delete-account-verification-email/send-delete-account-verification-email.schema';
+import { sendResetPasswordEmailSchema } from '#/api/routes/emails/send-reset-password-email/send-reset-password-email.schema';
+import { getSendPasswordEmailTemplateString } from '#/api/routes/emails/send-reset-password-email/send-reset-password-email.template';
+import { sendVerificationEmailSchema } from '#/api/routes/emails/send-verification-email/send-verification-email.schema';
 import { getUserImagesDbQuery } from '#/api/routes/users/delete-user/delete-user.db-query';
 import { createNewUserExampleRecordsDbQuery } from '#/api/routes/users/sign-up/sign-up.db-query';
 import { configs } from '#/configs';
@@ -57,13 +60,22 @@ export const auth = betterAuth({
     enabled: true,
     resetPasswordTokenExpiresIn: resetPasswordTokenExpiresInSeconds,
     sendResetPassword: async ({ url, user }) => {
-      await sendResetPasswordEmailServerFn({
-        data: {
-          email: user.email,
-          name: user.name,
-          url,
-        },
+      const data = sendResetPasswordEmailSchema.parse({
+        email: user.email,
+        name: user.name,
+        url,
       });
+
+      const { error } = await resend.emails.send({
+        from: resendEmailFrom,
+        html: getSendPasswordEmailTemplateString(data),
+        subject: 'Reset your password',
+        to: data.email,
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
     },
   },
   emailVerification: {
@@ -71,13 +83,22 @@ export const auth = betterAuth({
     sendOnSignIn: true,
     sendOnSignUp: true,
     sendVerificationEmail: async ({ url, user }) => {
-      await sendVerificationEmailServerFn({
-        data: {
-          email: user.email,
-          name: user.name,
-          url,
-        },
+      const data = sendVerificationEmailSchema.parse({
+        email: user.email,
+        name: user.name,
+        url,
       });
+
+      const { error } = await resend.emails.send({
+        from: resendEmailFrom,
+        html: getVerificationEmailTemplateString(data),
+        subject: 'Verify your email address',
+        to: data.email,
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
     },
   },
   plugins: [
@@ -99,6 +120,24 @@ export const auth = betterAuth({
     },
     deleteUser: {
       afterDelete: async (user) => {
+        const handleSendAccountDeletedEmail = async () => {
+          const data = sendAccountDeletedEmailSchema.parse({
+            email: user.email,
+            name: user.name,
+          });
+
+          const { error } = await resend.emails.send({
+            from: resendEmailFrom,
+            html: getVerificationEmailTemplateString(data),
+            subject: 'Account Deleted',
+            to: data.email,
+          });
+
+          if (error) {
+            throw new Error(error.message);
+          }
+        };
+
         await Promise.all([
           await db.transaction(async (tx) => {
             const publicIdsToDelete = await getUserImagesDbQuery({
@@ -111,23 +150,27 @@ export const auth = betterAuth({
 
             await deleteCloudinaryAssetsByPublicIds(...publicIdsToDelete);
           }),
-          await sendAccountDeletedEmailServerFn({
-            data: {
-              email: user.email,
-              name: user.name,
-            },
-          }),
+          handleSendAccountDeletedEmail(),
         ]);
       },
       enabled: true,
       sendDeleteAccountVerification: async ({ url, user }) => {
-        await sendDeleteAccountVerificationEmailServerFn({
-          data: {
-            email: user.email,
-            name: user.name,
-            url,
-          },
+        const data = sendDeleteAccountVerificationEmailSchema.parse({
+          email: user.email,
+          name: user.name,
+          url,
         });
+
+        const { error } = await resend.emails.send({
+          from: resendEmailFrom,
+          html: getVerificationEmailTemplateString(data),
+          subject: 'Confirm account deletion request',
+          to: data.email,
+        });
+
+        if (error) {
+          throw new Error(error.message);
+        }
       },
     },
   },

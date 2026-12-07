@@ -6,6 +6,7 @@ import { resend, resendEmailFrom } from '../resend.configs';
 import { sendDeleteAccountVerificationEmailSchema } from './send-delete-account-verification-email.schema';
 import { getVerificationEmailTemplateString } from './send-delete-account-verification-email.template';
 
+// ? Adds temp bypass until https://github.com/TanStack/router/issues/8731 has been resolved
 export const sendDeleteAccountVerificationEmailServerFn = createServerFn({
   method: 'POST',
 })
