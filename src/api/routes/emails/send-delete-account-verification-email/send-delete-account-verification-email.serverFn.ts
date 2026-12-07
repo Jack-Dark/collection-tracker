@@ -4,7 +4,7 @@ import { errorHandlingMiddleware } from '#/api/middleware/error-handling-middlew
 
 import { resend, resendEmailFrom } from '../resend.configs';
 import { sendDeleteAccountVerificationEmailSchema } from './send-delete-account-verification-email.schema';
-import { getVerificationEmailTemplateString } from './send-delete-account-verification-email.template';
+import { getDeleteAccountVerificationEmailTemplateString } from './send-delete-account-verification-email.template';
 
 // ? Adds temp bypass until https://github.com/TanStack/router/issues/8731 has been resolved
 export const sendDeleteAccountVerificationEmailServerFn = createServerFn({
@@ -17,7 +17,7 @@ export const sendDeleteAccountVerificationEmailServerFn = createServerFn({
 
     const { error } = await resend.emails.send({
       from: resendEmailFrom,
-      html: getVerificationEmailTemplateString(data),
+      html: getDeleteAccountVerificationEmailTemplateString(data),
       subject: 'Confirm account deletion request',
       to: email,
     });

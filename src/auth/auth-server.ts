@@ -6,11 +6,13 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { db } from '#/api/db/db';
 import { resend, resendEmailFrom } from '#/api/routes/emails/resend.configs';
 import { sendAccountDeletedEmailSchema } from '#/api/routes/emails/send-account-deleted-email/send-account-deleted-email.schema';
-import { getVerificationEmailTemplateString } from '#/api/routes/emails/send-account-deleted-email/send-account-deleted-email.template';
+import { getAccountDeletedConfirmationEmailTemplateString } from '#/api/routes/emails/send-account-deleted-email/send-account-deleted-email.template';
 import { sendDeleteAccountVerificationEmailSchema } from '#/api/routes/emails/send-delete-account-verification-email/send-delete-account-verification-email.schema';
+import { getDeleteAccountVerificationEmailTemplateString } from '#/api/routes/emails/send-delete-account-verification-email/send-delete-account-verification-email.template';
 import { sendResetPasswordEmailSchema } from '#/api/routes/emails/send-reset-password-email/send-reset-password-email.schema';
 import { getSendPasswordEmailTemplateString } from '#/api/routes/emails/send-reset-password-email/send-reset-password-email.template';
 import { sendVerificationEmailSchema } from '#/api/routes/emails/send-verification-email/send-verification-email.schema';
+import { getVerificationEmailTemplateString } from '#/api/routes/emails/send-verification-email/send-verification-email.template';
 import { getUserImagesDbQuery } from '#/api/routes/users/delete-user/delete-user.db-query';
 import { createNewUserExampleRecordsDbQuery } from '#/api/routes/users/sign-up/sign-up.db-query';
 import { configs } from '#/configs';
@@ -128,7 +130,7 @@ export const auth = betterAuth({
 
           const { error } = await resend.emails.send({
             from: resendEmailFrom,
-            html: getVerificationEmailTemplateString(data),
+            html: getAccountDeletedConfirmationEmailTemplateString(data),
             subject: 'Account Deleted',
             to: data.email,
           });
@@ -163,7 +165,7 @@ export const auth = betterAuth({
 
         const { error } = await resend.emails.send({
           from: resendEmailFrom,
-          html: getVerificationEmailTemplateString(data),
+          html: getDeleteAccountVerificationEmailTemplateString(data),
           subject: 'Confirm account deletion request',
           to: data.email,
         });

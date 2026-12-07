@@ -19,7 +19,7 @@ const ResetPasswordEmailTemplate = ({
   );
 };
 
-export const getVerificationEmailTemplateString = (
+export const getAccountDeletedConfirmationEmailTemplateString = (
   props: SendAccountDeletedEmailRequestArgs,
 ) => {
   return renderToString(<ResetPasswordEmailTemplate {...props} />);
