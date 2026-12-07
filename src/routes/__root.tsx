@@ -94,7 +94,6 @@ function RootComponent() {
 
   return (
     <StrictMode>
-      export{' '}
       <AllProviders queryClient={queryClient}>
         <RootDocument>
           <Outlet />
