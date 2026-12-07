@@ -13,6 +13,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test": "vitest",
+    "test-ui": "vitest --ui",
     "test-storybook": "vitest --project=storybook"
   },
   "keywords": [],
@@ -84,6 +85,7 @@
     "@types/ws": "^8.18.2",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
     "drizzle-kit": "^1.0.0-rc.5",
     "eslint-plugin-perfectionist": "^5.13.0",
     "eslint-plugin-react": "^7.37.5",

@@ -90,10 +90,12 @@ export const Route = createRootRouteWithContext<{
 
 function RootComponent() {
   const isDevMode = import.meta.env.DEV;
+  const queryClient = useQueryClient();
 
   return (
     <StrictMode>
-      <AllProviders>
+      export{' '}
+      <AllProviders queryClient={queryClient}>
         <RootDocument>
           <Outlet />
         </RootDocument>
@@ -129,8 +131,10 @@ const getPlatform = createIsomorphicFn()
     return detectPlatform();
   });
 
-const AllProviders = ({ children }: Readonly<{ children: ReactNode }>) => {
-  const queryClient = useQueryClient();
+export const AllProviders = ({
+  children,
+  queryClient,
+}: Readonly<{ children: ReactNode; queryClient: QueryClient }>) => {
   const emotionCache = createCache({ key: 'css' });
   const { theme, user } = useLoaderData({ from: '__root__' });
 

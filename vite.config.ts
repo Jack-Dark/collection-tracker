@@ -117,6 +117,9 @@ const config = defineConfig(({ mode }) => {
         ],
         provider: playwright(),
       },
+      expect: {
+        requireAssertions: true,
+      },
     },
   };
 });
