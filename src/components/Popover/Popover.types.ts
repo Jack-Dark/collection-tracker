@@ -5,7 +5,7 @@ import type {
 import type { JSXElementConstructor, ReactNode } from 'react';
 
 export type PopoverPropsDef = {
-  Description: string | JSXElementConstructor<{}>;
+  description: string | JSXElementConstructor<{}>;
   /** If `true`, returns the `Trigger` without the `Popover`. */
   disabled?: boolean;
   isTriggerButton?: boolean;

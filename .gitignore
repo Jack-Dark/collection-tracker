@@ -16,6 +16,7 @@ todos.json
 /.neon
 routeTree.gen.ts
 __generated__
+.vitest/
 
 # Local Netlify folder
 .netlify

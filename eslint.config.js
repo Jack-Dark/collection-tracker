@@ -128,6 +128,7 @@ export default [
     plugins: {
       perfectionist: pluginPerfectionist,
     },
+    files: ['**/*.{js,jsx,mjs,cjs,ts,tsx}'],
     rules: {
       'jsx-sort-props': 'off',
       'perfectionist/sort-jsx-props': [
@@ -152,6 +153,24 @@ export default [
     rules: {
       // Disable object sorting here so TanStack's order takes priority
       'perfectionist/sort-objects': 'off',
+    },
+  },
+  {
+    files: ['**/*.{test,spec}.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.name='describe'] > ArrowFunctionExpression > BlockStatement[body.length=0]",
+          message: 'describe() blocks must contain at least one test.',
+        },
+        {
+          selector:
+            "CallExpression[callee.name='describe'] > FunctionExpression > BlockStatement[body.length=0]",
+          message: 'describe() blocks must contain at least one test.',
+        },
+      ],
     },
   },
   {

@@ -38,7 +38,7 @@ const FiltersBlock = (props: FiltersBlockPropsDef) => {
           {label}
           {popoverMsg && (
             <Popover
-              Description={popoverMsg}
+              description={popoverMsg}
               Trigger={() => {
                 return (
                   <InfoIcon

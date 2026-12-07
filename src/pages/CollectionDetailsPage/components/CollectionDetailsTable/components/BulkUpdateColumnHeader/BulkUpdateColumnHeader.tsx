@@ -35,7 +35,7 @@ export const BulkUpdateColumnHeader = (
 
       {editingRowIds.length > 1 && (
         <Popover
-          Description="Bulk Update"
+          description="Bulk Update"
           isTriggerButton
           Trigger={() => {
             return (

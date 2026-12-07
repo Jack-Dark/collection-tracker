@@ -63,7 +63,7 @@ const meta = {
   },
   // This component will have an automatically generated Autodocs entry: https://storybook.js.org/docs/writing-docs/autodocs
   tags: ['autodocs'],
-  title: 'Example/Table',
+  title: 'Table',
 } satisfies Meta<
   TablePropsDef<TableFeaturesDef, MockTableDataRowDef, string, {}>
 >;

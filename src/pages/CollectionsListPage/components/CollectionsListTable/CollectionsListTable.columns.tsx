@@ -64,7 +64,7 @@ export const getCollectionsListTableColumns = (
             <span>Custom Fields</span>
             <Popover
               aria-label="Info icon"
-              Description="
+              description="
               Each custom field will have a unique column on that
               collection's table."
               Trigger={() => {

@@ -32,6 +32,17 @@ const MockContent = (props: { lines: number }) => {
   );
 };
 
+const MockFooter = (props: { hideDialog: () => void }) => {
+  const { hideDialog } = props;
+
+  return (
+    <>
+      <Button onClick={hideDialog} text="Cancel" variant="mono" />
+      <Button onClick={hideDialog} text="Confirm" />
+    </>
+  );
+};
+
 const ToggleDecorator: DecoratorFunction<ReactRenderer, DialogPropsDef> = (
   Component,
   context,
@@ -53,12 +64,7 @@ const ToggleDecorator: DecoratorFunction<ReactRenderer, DialogPropsDef> = (
         {...rest}
         {...closeProps}
         Footer={() => {
-          return (
-            <>
-              <Button onClick={hideDialog} text="Cancel" variant="mono" />
-              <Button onClick={hideDialog} text="Save" />
-            </>
-          );
+          return <MockFooter hideDialog={hideDialog} />;
         }}
       >
         {children}
@@ -86,7 +92,7 @@ const meta = {
   // Use `fn` to spy on the onClick arg, which will appear in the actions panel once invoked: https://storybook.js.org/docs/essentials/actions#story-args
   args: {
     Footer: () => {
-      return <p>Footer</p>;
+      return <MockFooter hideDialog={() => {}} />;
     },
     Header: 'Dialog Title',
     hideClose: false,
@@ -123,8 +129,9 @@ export const Dialog: Story = {
     children: <MockContent lines={1} />,
   },
   decorators: [
+    // @ts-expect-error - https://github.com/storybookjs/storybook/issues/25492
     ToggleDecorator,
-  ] as unknown as [] /* https://github.com/storybookjs/storybook/issues/25492 */,
+  ],
 };
 
 export const ScrollableDialog: Story = {
@@ -132,8 +139,9 @@ export const ScrollableDialog: Story = {
     children: <MockContent lines={10} />,
   },
   decorators: [
+    // @ts-expect-error - https://github.com/storybookjs/storybook/issues/25492
     ToggleDecorator,
-  ] as unknown as [] /* https://github.com/storybookjs/storybook/issues/25492 */,
+  ],
 };
 
 export const FullScreenDialog: Story = {
@@ -142,6 +150,7 @@ export const FullScreenDialog: Story = {
     isFullScreen: true,
   },
   decorators: [
+    // @ts-expect-error - https://github.com/storybookjs/storybook/issues/25492
     ToggleDecorator,
-  ] as unknown as [] /* https://github.com/storybookjs/storybook/issues/25492 */,
+  ],
 };

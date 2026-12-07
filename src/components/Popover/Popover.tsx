@@ -9,7 +9,7 @@ export const Popover = (props: PopoverPropsDef) => {
   const {
     'aria-label': ariaLabel,
     delay = 100,
-    Description = '',
+    description: Description = '',
     disabled,
     isTriggerButton,
     side = 'top',

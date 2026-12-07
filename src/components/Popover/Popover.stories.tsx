@@ -15,7 +15,7 @@ const meta = {
   },
   // This component will have an automatically generated Autodocs entry: https://storybook.js.org/docs/writing-docs/autodocs
   tags: ['autodocs'],
-  title: 'Example/Popover',
+  title: 'Popover',
 } satisfies Meta<typeof Popover>;
 
 export default meta;
@@ -25,6 +25,6 @@ type Story = StoryObj<typeof meta>;
 // More on writing stories with args: https://storybook.js.org/docs/writing-stories/args
 export const Example: Story = {
   args: {
-    Description: 'Example content',
+    description: 'Example content',
   },
 };

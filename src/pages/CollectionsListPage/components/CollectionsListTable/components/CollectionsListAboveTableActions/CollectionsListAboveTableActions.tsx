@@ -145,7 +145,7 @@ export const CollectionsListAboveTableActions = (props: {
             <div className="flex gap-2">
               {!isEditing && (
                 <Popover
-                  Description={
+                  description={
                     user?.emailVerified
                       ? `Hotkey: ${formattedNewHotkey}`
                       : verifyEmailMessage
