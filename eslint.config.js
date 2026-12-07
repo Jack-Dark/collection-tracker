@@ -128,6 +128,7 @@ export default [
     plugins: {
       perfectionist: pluginPerfectionist,
     },
+    files: ['**/*.{js,jsx,mjs,cjs,ts,tsx}'],
     rules: {
       'jsx-sort-props': 'off',
       'perfectionist/sort-jsx-props': [

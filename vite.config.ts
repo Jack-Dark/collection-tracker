@@ -77,33 +77,46 @@ const config = defineConfig(({ mode }) => {
     server: {
       port: 3000,
       strictPort: true,
+      watch: {
+        ignored: [
+          '**/node_modules/**',
+          '**/dist/**',
+          '**/.git/**',
+          '**/.netlify/**',
+        ],
+      },
     },
     test: {
-      projects: [
-        {
-          extends: true,
-          plugins: [
-            // The plugin will run tests for the stories defined in your Storybook config
-            // See options at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon#storybooktest
-            storybookTest({
-              configDir: path.join(dirname, '.storybook'),
-            }),
-          ],
-          test: {
-            browser: {
-              enabled: true,
-              headless: true,
-              instances: [
-                {
-                  browser: 'chromium',
-                },
-              ],
-              provider: playwright({}),
+      api: {
+        port: 0, // Prevents multiple Wallaby workers from colliding on port 23315
+      },
+      browser: {
+        enabled: true,
+        headless: true,
+        instances: [{ browser: 'chromium' }],
+        projects: [
+          {
+            extends: true,
+            plugins: [
+              // The plugin will run tests for the stories defined in your Storybook config
+              // See options at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon#storybooktest
+              storybookTest({
+                configDir: path.join(dirname, '.storybook'),
+              }),
+            ],
+            test: {
+              browser: {
+                enabled: true,
+                headless: true,
+                instances: [{ browser: 'chromium' }],
+                provider: playwright({}),
+              },
+              name: 'storybook',
             },
-            name: 'storybook',
           },
-        },
-      ],
+        ],
+        provider: playwright(),
+      },
     },
   };
 });

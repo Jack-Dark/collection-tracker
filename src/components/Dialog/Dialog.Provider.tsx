@@ -1,6 +1,5 @@
-import type { FC } from 'react';
+import type { FC, PropsWithChildren } from 'react';
 
-import * as React from 'react';
 import { useCallback, useMemo, useState } from 'react';
 
 import type { DialogComponentDef } from './Dialog.Context';
@@ -8,7 +7,7 @@ import type { DialogComponentDef } from './Dialog.Context';
 import { DialogContext } from './Dialog.Context';
 import { DialogRoot } from './Dialog.Root';
 
-export type DialogProviderPropsDef = React.PropsWithChildren<{}>;
+export type DialogProviderPropsDef = PropsWithChildren<{}>;
 
 export const DialogProvider: FC<DialogProviderPropsDef> = ({ children }) => {
   const [dialogs, setDialogs] = useState<Record<string, DialogComponentDef>>(
