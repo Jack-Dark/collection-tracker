@@ -1,21 +1,11 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes } from 'react';
 import type { RenderOptions } from 'vitest-browser-react';
 
-import { QueryClient } from '@tanstack/react-query';
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  RouterProvider,
-} from '@tanstack/react-router';
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render } from 'vitest-browser-react';
-
-import { AllProviders } from '#/routes/__root';
 
 import type { ButtonPropsDef } from '../Button.types';
 
+import { renderWithProviders } from '../../../__tests__/render-with-providers';
 import { LoadingSpinner } from '../../FullPageLoadingSpinner/components/LoadingSpinner/LoadingSpinner';
 import { Button } from '../Button';
 import { buttonSizes, buttonVariants } from '../Button.constants';
@@ -25,81 +15,10 @@ vi.mock(
   { spy: true },
 );
 
+const mockIconTestId = 'MOCK_ICON';
+
 let props: ButtonPropsDef = {
   text: '[MOCK TEXT]',
-};
-
-const testQueryClient = new QueryClient({
-  defaultOptions: {
-    mutations: {
-      retry: false,
-    },
-    queries: {
-      retry: false,
-    },
-  },
-});
-
-export const renderWithProviders = (
-  ui: ReactNode,
-  options: Omit<RenderOptions, 'wrapper'> & {
-    context?: {
-      theme?: 'dark';
-      user?: {
-        email: string;
-        emailVerified: boolean;
-        id: string;
-        impersonatedBy: string | null | undefined;
-        name: string;
-        role: string | null | undefined;
-      };
-    };
-    queryClient?: QueryClient;
-  } = {},
-) => {
-  const { context, queryClient = testQueryClient, ...rest } = options;
-
-  const rootRoute = createRootRoute({
-    component: () => {
-      return <AllProviders queryClient={queryClient}>{ui}</AllProviders>;
-    },
-    errorComponent: () => {
-      return <>The test failed with an error.</>;
-    },
-    loader: () => {
-      return {
-        theme: 'dark',
-        user: {
-          email: 'MOCK_USER@EMAIL.COM',
-          emailVerified: true,
-          id: '1234657890',
-          impersonatedBy: undefined,
-          name: 'MOCK USER',
-          role: 'user',
-        },
-        ...context,
-      };
-    },
-  });
-
-  const indexRoute = createRoute({
-    getParentRoute: () => {
-      return rootRoute;
-    },
-    path: '/',
-  });
-
-  const router = createRouter({
-    history: createMemoryHistory({ initialEntries: ['/'] }),
-    routeTree: rootRoute.addChildren([indexRoute]),
-  });
-
-  return render(ui, {
-    wrapper: () => {
-      return <RouterProvider router={router} />;
-    },
-    ...rest,
-  });
 };
 
 const renderButton = (options?: Omit<RenderOptions, 'wrapper'>) => {
@@ -107,23 +26,32 @@ const renderButton = (options?: Omit<RenderOptions, 'wrapper'>) => {
 };
 
 describe(`The ${Button.name} component`, () => {
+  beforeEach(() => {
+    props = {
+      text: '[MOCK TEXT]',
+    };
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
+
   describe('when text is', () => {
-    describe('undefined', () => {
+    describe('not provided', () => {
       beforeEach(() => {
         props = {
           ...props,
           text: undefined,
         };
       });
-      const expectedType = 'button';
-      test(`should have the "${expectedType}" text`, async () => {
+
+      test(`should render a button without text`, async () => {
         const { getByRole } = await renderButton();
 
-        expect(getByRole('button')).toBeInTheDocument();
-        expect(getByRole('button')).not.toHaveTextContent();
+        const button = getByRole('button');
+
+        expect(button).toBeInTheDocument();
+        expect(button).not.toHaveTextContent();
       });
     });
 
@@ -137,7 +65,9 @@ describe(`The ${Button.name} component`, () => {
       test(`should render the text`, async () => {
         const { getByRole } = await renderButton();
 
-        expect(getByRole('button')).toHaveTextContent(props.text);
+        const button = getByRole('button');
+
+        expect(button).toHaveTextContent(props.text);
       });
     });
   });
@@ -152,115 +82,209 @@ describe(`The ${Button.name} component`, () => {
     test('should disable the button', async () => {
       const { getByRole } = await renderButton();
 
-      expect(getByRole('button')).toHaveAttribute('disabled', '');
+      const button = getByRole('button');
+
+      expect(button).toHaveAttribute('disabled', '');
     });
   });
 
-  describe('when processing is true', () => {
-    const processing = true;
+  describe('when processing is', () => {
+    describe('true', () => {
+      // ? extracted out to avoid spreading props below which will cause TS conflicts
+      const processing = true;
+      beforeEach(() => {
+        props = {
+          ...props,
+          processing: true,
+        };
+      });
 
-    beforeEach(() => {
-      props = {
-        ...props,
-        processing,
-      };
-    });
+      test('should disable the button', async () => {
+        const { getByRole } = await renderButton();
 
-    test('should disable the button', async () => {
-      const { getByRole } = await renderButton();
+        const button = getByRole('button');
 
-      expect(getByRole('button')).toHaveAttribute('disabled', '');
-    });
+        expect(button).toHaveAttribute('disabled', '');
+      });
 
-    test('should render the LoadingSpinner', async () => {
-      await renderButton();
-      expect(LoadingSpinner).toHaveBeenCalledTimes(1);
-    });
-
-    describe('when iconPosition is', () => {
-      describe('not provided', () => {
+      describe('when an icon is provided', () => {
         beforeEach(() => {
           props = {
-            iconPosition: undefined,
-            processing,
-            text: '[MOCK TEXT]',
+            ...props,
+            icon: <div data-testid={mockIconTestId} />,
           };
         });
 
-        test('should load the LoadingSpinner icon before the text', async () => {
-          const { getByRole } = await renderButton();
+        test('should not load the icon', async () => {
+          const { getByTestId } = await renderButton();
 
-          const LoadingSpinner = getByRole('status');
+          const Icon = getByTestId(mockIconTestId);
 
-          expect(LoadingSpinner).toBeInTheDocument();
-
-          const LoadingSpinnerWrapper = LoadingSpinner.element().parentElement;
-
-          expect(LoadingSpinnerWrapper?.nextSibling?.textContent).toBe(
-            props.text,
-          );
+          expect(Icon).not.toBeInTheDocument();
         });
       });
 
-      describe('left', () => {
+      test('should render the LoadingSpinner', async () => {
+        await renderButton();
+
+        expect(LoadingSpinner).toHaveBeenCalledTimes(1);
+      });
+
+      describe('when an icon is not provided', () => {
         beforeEach(() => {
           props = {
-            iconPosition: 'left',
-            processing,
-            text: '[MOCK TEXT]',
+            ...props,
+            icon: undefined,
           };
         });
 
-        test('should load the LoadingSpinner icon before the text', async () => {
-          const { getByRole } = await renderButton();
+        describe('when iconPosition is', () => {
+          describe('not provided', () => {
+            beforeEach(() => {
+              props = {
+                iconPosition: undefined,
+                processing,
+                text: '[MOCK TEXT]',
+              };
+            });
 
-          const LoadingSpinner = getByRole('status');
+            test('should load the LoadingSpinner icon before the text', async () => {
+              const { getByRole } = await renderButton();
 
-          expect(LoadingSpinner).toBeInTheDocument();
+              const LoadingSpinner = getByRole('status');
 
-          const LoadingSpinnerWrapper = LoadingSpinner.element().parentElement;
+              expect(LoadingSpinner).toBeInTheDocument();
 
-          expect(LoadingSpinnerWrapper?.nextSibling?.textContent).toBe(
-            props.text,
-          );
+              const LoadingSpinnerWrapper =
+                LoadingSpinner.element().parentElement;
+
+              expect(LoadingSpinnerWrapper?.nextSibling?.textContent).toBe(
+                props.text,
+              );
+            });
+          });
+
+          describe('left', () => {
+            beforeEach(() => {
+              props = {
+                iconPosition: 'left',
+                processing,
+                text: '[MOCK TEXT]',
+              };
+            });
+
+            test('should load the LoadingSpinner icon before the text', async () => {
+              const { getByRole } = await renderButton();
+
+              const LoadingSpinner = getByRole('status');
+
+              expect(LoadingSpinner).toBeInTheDocument();
+
+              const LoadingSpinnerWrapper =
+                LoadingSpinner.element().parentElement;
+
+              expect(LoadingSpinnerWrapper?.nextSibling?.textContent).toBe(
+                props.text,
+              );
+            });
+          });
+
+          describe('right', () => {
+            beforeEach(() => {
+              props = {
+                iconPosition: 'right',
+                processing,
+                text: '[MOCK TEXT]',
+              };
+            });
+
+            test('should load the LoadingSpinner icon after the text', async () => {
+              const { getByRole } = await renderButton();
+
+              const LoadingSpinner = getByRole('status');
+
+              expect(LoadingSpinner).toBeInTheDocument();
+
+              const LoadingSpinnerWrapper =
+                LoadingSpinner.element().parentElement;
+
+              expect(LoadingSpinnerWrapper?.previousSibling?.textContent).toBe(
+                props.text,
+              );
+            });
+          });
         });
       });
-      describe('right', () => {
+    });
+
+    describe('false', () => {
+      beforeEach(() => {
+        props = {
+          ...props,
+          processing: false,
+        };
+      });
+
+      test('should not render the LoadingSpinner', async () => {
+        await renderButton();
+
+        expect(LoadingSpinner).not.toHaveBeenCalled();
+      });
+
+      describe('when an icon is provided', () => {
         beforeEach(() => {
           props = {
-            iconPosition: 'right',
-            processing,
-            text: '[MOCK TEXT]',
+            ...props,
+            icon: <div data-testid={mockIconTestId} />,
           };
         });
 
-        test('should load the LoadingSpinner icon after the text', async () => {
-          const { getByRole } = await renderButton();
+        describe('when iconPosition is', () => {
+          describe('left', () => {
+            beforeEach(() => {
+              props = {
+                ...props,
+                iconPosition: 'left',
+              };
+            });
 
-          const LoadingSpinner = getByRole('status');
+            test('should load the icon before the text', async () => {
+              const { getByTestId } = await renderButton();
 
-          expect(LoadingSpinner).toBeInTheDocument();
+              const Icon = getByTestId(mockIconTestId);
 
-          const LoadingSpinnerWrapper = LoadingSpinner.element().parentElement;
+              expect(Icon).toBeInTheDocument();
 
-          expect(LoadingSpinnerWrapper?.previousSibling?.textContent).toBe(
-            props.text,
-          );
+              const IconWrapper = Icon.element();
+
+              expect(IconWrapper?.nextSibling?.textContent).toBe(props.text);
+            });
+          });
+
+          describe('right', () => {
+            beforeEach(() => {
+              props = {
+                ...props,
+                iconPosition: 'right',
+              };
+            });
+
+            test('should load the icon after the text', async () => {
+              const { getByTestId } = await renderButton();
+
+              const Icon = getByTestId(mockIconTestId);
+
+              expect(Icon).toBeInTheDocument();
+
+              const IconWrapper = Icon.element();
+
+              expect(IconWrapper?.previousSibling?.textContent).toBe(
+                props.text,
+              );
+            });
+          });
         });
       });
-    });
-  });
-  describe('when processing is false', () => {
-    beforeEach(() => {
-      props = {
-        ...props,
-        processing: false,
-      };
-    });
-
-    test('should not render the LoadingSpinner', async () => {
-      await renderButton();
-      expect(LoadingSpinner).not.toHaveBeenCalled();
     });
   });
 

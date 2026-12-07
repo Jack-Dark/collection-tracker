@@ -156,6 +156,24 @@ export default [
     },
   },
   {
+    files: ['**/*.{test,spec}.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.name='describe'] > ArrowFunctionExpression > BlockStatement[body.length=0]",
+          message: 'describe() blocks must contain at least one test.',
+        },
+        {
+          selector:
+            "CallExpression[callee.name='describe'] > FunctionExpression > BlockStatement[body.length=0]",
+          message: 'describe() blocks must contain at least one test.',
+        },
+      ],
+    },
+  },
+  {
     ignores: ['eslint.config.js', 'prettier.config.js'],
   },
   ...storybook.configs['flat/recommended'],
