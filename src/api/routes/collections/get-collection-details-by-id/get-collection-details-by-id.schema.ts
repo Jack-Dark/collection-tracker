@@ -36,8 +36,11 @@ export const collectionDetailsFiltersSchema = z.record(
   collectionDetailsFilterValueSchema,
 );
 
-export const collectionDetailsSearchQueriesSchema =
-  getRequiredPaginationQueriesSchema<CollectionItemsTableColumn>('name')
+const getCollectionDetailsSearchQueriesSchema = (limit?: number) => {
+  return getRequiredPaginationQueriesSchema<CollectionItemsTableColumn>(
+    'name',
+    limit,
+  )
     .and(
       z.object({
         filters: collectionDetailsFiltersSchema.optional().default({}),
@@ -52,8 +55,17 @@ export const collectionDetailsSearchQueriesSchema =
       ignoreSortArticles: true,
       searchNotes: false,
     });
+};
+
+export const collectionDetailsSearchQueriesSchema =
+  getCollectionDetailsSearchQueriesSchema();
 
 export const getCollectionDetailsByIdSchema = z.object({
   collectionId: z.number(),
   params: collectionDetailsSearchQueriesSchema,
+});
+
+export const downloadCollectionDetailsByIdSchema = z.object({
+  collectionId: z.number(),
+  params: getCollectionDetailsSearchQueriesSchema(10000),
 });

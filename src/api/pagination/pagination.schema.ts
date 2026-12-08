@@ -10,12 +10,13 @@ export const maxLimit = 100;
 
 export const getRequiredPaginationQueriesSchema = <TSortField extends string>(
   defaultSortField: TSortField,
+  limit: number = maxLimit,
 ) => {
   return z.object({
     limit: z
       .number()
       .min(1)
-      .max(maxLimit)
+      .max(limit)
       .optional()
       .default(paginationPropsDefaultValues.limit),
     page: z
