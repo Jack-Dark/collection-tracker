@@ -1,5 +1,6 @@
-import { useForm, useSelector } from '@tanstack/react-form';
+import { useForm } from '@tanstack/react-form';
 import { useParams, useSearch } from '@tanstack/react-router';
+import { useSelector } from '@tanstack/react-store';
 import { useEffect, useMemo } from 'react';
 
 import { useInvalidateGetCollectionDetailsById } from '#/api/routes/collections/get-collection-details-by-id/get-collection-details-by-id.react-query';
