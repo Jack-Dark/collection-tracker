@@ -49,12 +49,14 @@ const DeleteAccountDialog = (props: { hideDialog: HideDialog }) => {
       <div className="grid gap-5">
         <p className="">
           This will{' '}
-          <strong className="text-lg text-theme-t-alert">PERMANENTLY</strong>{' '}
-          delete your account and all your collections!
+          <strong className="text-lg text-theme-t-alert">
+            permanently delete
+          </strong>{' '}
+          your account and all your collections!
         </p>
         <p>
-          If you're sure, we will send you a verification email that will allow
-          you to delete your account.
+          If you're sure, we will send you a verification email with a link that
+          will delete your account.
         </p>
       </div>
     </ConfirmDeleteDialog>
