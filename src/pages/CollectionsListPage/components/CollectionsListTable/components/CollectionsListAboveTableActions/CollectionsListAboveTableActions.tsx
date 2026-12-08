@@ -115,35 +115,29 @@ export const CollectionsListAboveTableActions = (props: {
                     resetRowSelection={resetRowSelection}
                   />
                 </>
+              ) : selectedRowIds.length ? (
+                <>
+                  <Button
+                    disabled={isEditing}
+                    icon={<EditIcon />}
+                    onClick={() => {
+                      addToEditingRowIds(...selectedRowIds);
+                    }}
+                    variant="secondary"
+                  >
+                    <span className="sr-only md:not-sr-only">Edit</span>
+                  </Button>
+
+                  <Button
+                    disabled={isEditing}
+                    icon={<DeleteIcon />}
+                    onClick={showConfirmDeleteDialog}
+                    variant="alert"
+                  >
+                    <span className="sr-only md:not-sr-only">Delete</span>
+                  </Button>
+                </>
               ) : (
-                !!selectedRowIds.length && (
-                  <>
-                    <Button
-                      disabled={isEditing}
-                      icon={<EditIcon />}
-                      onClick={() => {
-                        addToEditingRowIds(...selectedRowIds);
-                      }}
-                      variant="secondary"
-                    >
-                      <span className="sr-only md:not-sr-only">Edit</span>
-                    </Button>
-
-                    <Button
-                      disabled={isEditing}
-                      icon={<DeleteIcon />}
-                      onClick={showConfirmDeleteDialog}
-                      variant="alert"
-                    >
-                      <span className="sr-only md:not-sr-only">Delete</span>
-                    </Button>
-                  </>
-                )
-              )}
-            </div>
-
-            <div className="flex gap-2">
-              {!isEditing && (
                 <Popover
                   description={
                     user?.emailVerified
