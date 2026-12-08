@@ -5,6 +5,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import DownloadIcon from '@mui/icons-material/Download';
 import UploadIcon from '@mui/icons-material/Upload';
 import { useParams, useRouter, useSearch } from '@tanstack/react-router';
+import formatDate, { masks } from 'dateformat';
 import { json2csv } from 'json-2-csv';
 import { useMemo } from 'react';
 
@@ -184,7 +185,7 @@ const useGetDownloadCollectionDataCsv = () => {
         },
       );
 
-      const csvString = json2csv(formattedItems, {
+      const downloadData = json2csv(formattedItems, {
         keys: [
           'id',
           'name',
@@ -199,7 +200,9 @@ const useGetDownloadCollectionDataCsv = () => {
         trimHeaderFields: true,
       });
 
-      await downloadFile(csvString, `${collection.name} items.csv`);
+      const downloadFileName =
+        `${collection.name} - ${formatDate(Date.now(), masks.mediumDate)}.csv` satisfies `${string}.${string}`;
+      await downloadFile(downloadData, downloadFileName);
     });
   };
 };
