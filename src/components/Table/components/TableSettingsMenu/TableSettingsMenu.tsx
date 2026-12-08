@@ -18,13 +18,7 @@ export const TableSettingsMenu = (props: TableSettingsMenuPropsDef) => {
   });
 
   return hasItems ? (
-    <div
-      className={twJoin(
-        'size-full flex items-center justify-center',
-        hasActiveItems ? 'text-theme-link' : 'text-inherit',
-        'hover:text-theme-link-hover',
-      )}
-    >
+    <div className="size-full flex items-center justify-end">
       <MoreMenu
         Icon={() => {
           return (
@@ -34,7 +28,13 @@ export const TableSettingsMenu = (props: TableSettingsMenuPropsDef) => {
               isTriggerButton
               Trigger={() => {
                 return (
-                  <div className="flex items-center justify-between size-full p-1">
+                  <div
+                    className={twJoin(
+                      'flex items-center justify-between size-full p-1',
+                      hasActiveItems ? 'text-theme-link' : 'text-inherit',
+                      'hover:text-theme-link-hover',
+                    )}
+                  >
                     <SettingsIcon
                       className="cursor-pointer"
                       fontSize="inherit"

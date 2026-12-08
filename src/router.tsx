@@ -43,13 +43,12 @@ export const RouteNotFoundComponent = () => {
           This page either does not exist or you are not authorized to view it.
         </p>
 
-        <div className="grid gap-2">
+        <div className="grid gap-4">
           <p>If you think this is bug, you can help us out by reporting it!</p>
           <a href={githubUrl.issues} target="_blank">
             <Button
               icon={<BugReportIcon fontSize="inherit" />}
               iconPosition="right"
-              size="sm"
               text="Report Bug"
               variant="secondary"
             />
