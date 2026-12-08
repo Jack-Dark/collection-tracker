@@ -206,10 +206,14 @@ export const Table = <
                           const checked = table.getIsAllRowsSelected();
                           const indeterminate = table.getIsSomeRowsSelected();
 
+                          const renderSettings =
+                            index === hg.headers.length - 1 && settings;
+
                           return (
                             <th
                               className={twJoin(
-                                'text-left px-2 py-1 whitespace-nowrap md:whitespace-normal',
+                                'px-2 py-1 whitespace-nowrap md:whitespace-normal',
+                                renderSettings ? 'text-right' : 'text-left',
                                 tableCellClasses,
                               )}
                               colSpan={header.colSpan}
@@ -241,7 +245,7 @@ export const Table = <
                                 headerContent
                               )}
 
-                              {index === hg.headers.length - 1 && settings && (
+                              {renderSettings && (
                                 <TableSettingsMenu {...settings} />
                               )}
                             </th>
