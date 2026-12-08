@@ -67,14 +67,6 @@ export const useSiteNavMenuItems = () => {
             }),
             label: 'Collections',
           },
-      {
-        href: '/about' satisfies RouterPath,
-        label: 'About',
-      },
-      {
-        href: '/why-its-important' satisfies RouterPath,
-        label: "Why it's Important",
-      },
     ];
   }, [isLoggedOut]);
 
