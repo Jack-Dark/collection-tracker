@@ -99,6 +99,7 @@ export type TablePropsDef<
   Partial<Pick<TableOptions<TTableFeatures, TData>, 'features'>> &
   TableActionsPropsDef<TSortByField, TSortByData> & {
     AboveTableComponent?: AboveTableComponentDef<TTableFeatures, TData>;
+    disableColumnSort?: boolean;
     disableRowSelection?: boolean;
     getRowProps?: GetRowProps<TTableFeatures, TData>;
     handleOnColumnOrderChange?: (
@@ -147,6 +148,7 @@ export const Table = <
   AboveTableComponent,
   columns,
   data,
+  disableColumnSort,
   disableRowSelection,
   features,
   filters,
@@ -314,6 +316,7 @@ export const Table = <
                             return (
                               <TableHeader
                                 checked={checked}
+                                disableColumnSort={disableColumnSort}
                                 disableRowSelection={disableRowSelection}
                                 header={header}
                                 indeterminate={indeterminate}
@@ -417,6 +420,7 @@ export const Table = <
 
 type TableHeadPropsDef<TData extends RowData> = {
   checked: boolean;
+  disableColumnSort: boolean | undefined;
   disableRowSelection: boolean | undefined;
   header: Header<TableFeaturesDef, TData, unknown>;
   indeterminate: boolean;
@@ -434,6 +438,7 @@ const TableHeader = <TData extends RowData>(
 ) => {
   const {
     checked,
+    disableColumnSort,
     disableRowSelection,
     header,
     indeterminate,
@@ -447,7 +452,7 @@ const TableHeader = <TData extends RowData>(
   } = props;
 
   const { handleRef, isDragging, ref } = useSortable({
-    disabled: !isReorderable,
+    disabled: !isReorderable || disableRowSelection,
     id: header.column.id,
     index,
     modifiers: [RestrictToHorizontalAxis],
@@ -475,8 +480,9 @@ const TableHeader = <TData extends RowData>(
       style={{ width: `${header.column.getSize()}px` }}
     >
       <div className="flex items-center gap-2">
-        {isReorderable && (
+        {isReorderable && !disableColumnSort && (
           <Button
+            aria-label="Reorder column"
             className={twMerge(
               'rounded-sm p-0 text-base',
               isDragging ? 'cursor-grabbing' : 'cursor-grab',

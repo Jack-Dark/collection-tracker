@@ -214,6 +214,7 @@ export const CollectionDetailsTable = () => {
             }}
             columns={columns}
             data={field.value}
+            disableColumnSort={isEditing}
             disableRowSelection={isEditing}
             filters={{
               ...filtersProps,
