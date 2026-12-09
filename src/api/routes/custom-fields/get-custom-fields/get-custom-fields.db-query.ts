@@ -14,6 +14,8 @@ export const getCustomFieldsDbQuery = async ({
   const { limit, page, search, sort } =
     params || getPaginationQueryDefaults('name');
 
+  const searchQuery = search.trim();
+
   const customFields = await db.query.customFields.findMany({
     columns: {
       id: true,
@@ -26,14 +28,18 @@ export const getCustomFieldsDbQuery = async ({
       [sort.field]: sort.direction,
     },
     where: {
-      id: ids.length
+      ...(ids.length
         ? {
             in: ids,
           }
-        : undefined,
-      name: {
-        ilike: `%${search}%`,
-      },
+        : {}),
+      ...(searchQuery
+        ? {
+            name: {
+              ilike: `%${searchQuery}%`,
+            },
+          }
+        : {}),
       userId,
     },
   });
