@@ -31,8 +31,7 @@ export const BulkUpdateColumnHeader = (
       className="flex gap-2 items-center"
       data-custom-field-id={customField.id}
     >
-      {customField.name}
-
+      <span className="whitespace-nowrap">{customField.name}</span>
       {editingRowIds.length > 1 && (
         <Popover
           description="Bulk Update"
