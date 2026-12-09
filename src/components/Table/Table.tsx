@@ -1,25 +1,15 @@
 import type {
-  Cell,
   ColumnOrderState,
-  Header,
   Row,
   RowData,
   Table as TableDef,
   TableFeatures,
   TableOptions,
 } from '@tanstack/react-table';
-import type {
-  Dispatch,
-  HTMLAttributes,
-  JSXElementConstructor,
-  SetStateAction,
-} from 'react';
+import type { HTMLAttributes, JSXElementConstructor } from 'react';
 
 import { ScrollArea } from '@base-ui/react';
-import { RestrictToHorizontalAxis } from '@dnd-kit/abstract/modifiers';
 import { DragDropProvider } from '@dnd-kit/react';
-import { useSortable } from '@dnd-kit/react/sortable';
-import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import { useKeyHold } from '@tanstack/react-hotkeys';
 import { useLocation } from '@tanstack/react-router';
 import { useCreateAtom } from '@tanstack/react-store';
@@ -29,32 +19,24 @@ import {
   columnSizingFeature,
   columnVisibilityFeature,
   coreRowModelsFeature,
-  flexRender,
   metaHelper,
   rowSelectionFeature,
   tableFeatures,
   useTable,
 } from '@tanstack/react-table';
 import { useLayoutEffect, useMemo, useState } from 'react';
-import { twJoin, twMerge } from 'tailwind-merge';
+import { twMerge } from 'tailwind-merge';
 
 import type { NotificationType } from '../Notifications/Notifications.types';
 import type { TableActionsPropsDef } from './components/TableActions/TableActions.types';
 import type { TablePaginationPropsDef } from './components/TablePagination/TablePagination.types';
 import type { TableSettingsMenuPropsDef } from './components/TableSettingsMenu/TableSettingsMenu.types';
 
-import { Button } from '../Button';
-import { CheckboxField } from '../Fields/CheckboxField';
 import { TableActions } from './components/TableActions';
+import { TableCell } from './components/TableCell';
+import { TableHeader } from './components/TableHeader';
 import { TablePagination } from './components/TablePagination';
-import { TableSettingsMenu } from './components/TableSettingsMenu';
 import { useDnDColumns } from './hooks/use-dnd-columns';
-
-const tableCellClasses = twJoin(
-  'text-left px-2 py-1 border-b-theme-surface-3 border-b z-0 min-h-9',
-  'first:sticky first:left-0 first:z-1 first:border-r first:border-r-transparent first:group-data-overflow-x-start:border-r-theme-surface-3',
-  'last:sticky last:right-0 last:z-1 last:border-l last:border-l-transparent last:group-data-overflow-x-end:border-l-theme-surface-3',
-);
 
 const tableBaseRowClasses = 'h8 bg-theme-surface-1';
 const tableHeadRowClasses = twMerge(
@@ -361,154 +343,5 @@ export const Table = <
       </div>
       {pagination && <TablePagination pagination={pagination} />}
     </div>
-  );
-};
-
-type TableHeadPropsDef<TData extends RowData> = {
-  checked: boolean;
-  disableColumnSort: boolean | undefined;
-  disableRowSelection: boolean | undefined;
-  header: Header<TableFeaturesDef, TData, unknown>;
-  indeterminate: boolean;
-  index: number;
-  isReorderable: boolean | undefined;
-  numHeaders: number;
-  setLastSelectedRowId: Dispatch<SetStateAction<string | undefined>>;
-  settings: TableSettingsMenuPropsDef | undefined;
-  showRowSelection: boolean | undefined;
-  toggleAllRowsSelected: (event: Event) => void;
-};
-
-const TableHeader = <TData extends RowData>(
-  props: TableHeadPropsDef<TData>,
-) => {
-  const {
-    checked,
-    disableColumnSort,
-    disableRowSelection,
-    header,
-    indeterminate,
-    index,
-    isReorderable,
-    numHeaders,
-    setLastSelectedRowId,
-    settings,
-    showRowSelection,
-    toggleAllRowsSelected,
-  } = props;
-
-  const { handleRef, isDragging, ref } = useSortable({
-    disabled: !isReorderable || disableRowSelection,
-    id: header.column.id,
-    index,
-    modifiers: [RestrictToHorizontalAxis],
-  });
-
-  const showSelectionCheckbox = index === 0 && showRowSelection;
-
-  const headerContent = flexRender(
-    header.column.columnDef.header,
-    header.getContext(),
-  );
-
-  const renderSettings = settings && index === numHeaders - 1;
-
-  return (
-    <th
-      className={twJoin(
-        isDragging && 'opacity-50',
-        'px-2 py-1 whitespace-nowrap md:whitespace-normal',
-        renderSettings ? 'text-right' : 'text-left',
-        tableCellClasses,
-      )}
-      colSpan={header.colSpan}
-      data-column-id={header.column.id}
-      ref={ref}
-      style={{ width: `${header.column.getSize()}px` }}
-    >
-      <div className="flex items-center gap-2">
-        {isReorderable && !disableColumnSort && (
-          <Button
-            aria-label="Reorder column"
-            className={twMerge(
-              'rounded-sm p-0 text-base',
-              isDragging ? 'cursor-grabbing' : 'cursor-grab',
-            )}
-            icon={<DragIndicatorIcon fontSize="inherit" />}
-            ref={handleRef}
-            size="custom"
-            variant="mono"
-          />
-        )}
-
-        {showSelectionCheckbox && (
-          <CheckboxField
-            aria-label={checked ? 'Unselect all rows' : 'Select all rows'}
-            checked={checked}
-            disabled={disableRowSelection}
-            indeterminate={indeterminate}
-            onCheckedChange={(_checked, { event }) => {
-              setLastSelectedRowId(undefined);
-              toggleAllRowsSelected(event);
-            }}
-          />
-        )}
-
-        {headerContent}
-      </div>
-
-      {renderSettings && <TableSettingsMenu {...settings} />}
-    </th>
-  );
-};
-
-type TableCellPropsDef<TData extends RowData> = {
-  cell: Cell<TableFeaturesDef, TData, unknown>;
-  disableRowSelection: boolean | undefined;
-  index: number;
-  onCheckedChange: (checked: boolean) => void;
-  row: Row<TableFeaturesDef, TData>;
-  showRowSelection: boolean | undefined;
-};
-
-const TableCell = <TData extends RowData>(props: TableCellPropsDef<TData>) => {
-  const {
-    cell,
-    disableRowSelection,
-    index,
-    onCheckedChange,
-    row,
-    showRowSelection,
-  } = props;
-
-  const { column } = cell;
-
-  const checked = row.getIsSelected();
-  const disabled = disableRowSelection || !row.getCanSelect();
-
-  const showSelectionCheckbox = index === 0 && showRowSelection;
-
-  const cellContent = flexRender(cell.column.columnDef.cell, cell.getContext());
-
-  return (
-    <td
-      className={tableCellClasses}
-      data-column-id={column.id}
-      style={{ width: `${column.getSize()}px` }}
-    >
-      {showSelectionCheckbox ? (
-        <div className="relative h-full flex items-center gap-2">
-          <CheckboxField
-            aria-label={checked ? 'Unselect row' : 'Select row'}
-            checked={checked}
-            disabled={disabled}
-            onCheckedChange={onCheckedChange}
-          />
-          {cellContent}
-        </div>
-      ) : (
-        cellContent
-      )}
-    </td>
   );
 };
