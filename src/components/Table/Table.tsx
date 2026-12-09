@@ -1,4 +1,8 @@
-import type { DragEndEvent, DragMoveEvent } from '@dnd-kit/react';
+import type {
+  DragEndEvent,
+  DragMoveEvent,
+  DragOverEvent,
+} from '@dnd-kit/react';
 import type {
   Cell,
   ColumnOrderState,
@@ -24,7 +28,7 @@ import { isSortable, useSortable } from '@dnd-kit/react/sortable';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import { useKeyHold } from '@tanstack/react-hotkeys';
 import { useLocation } from '@tanstack/react-router';
-import { useCreateAtom, useSelector } from '@tanstack/react-store';
+import { useCreateAtom } from '@tanstack/react-store';
 import {
   columnOrderingFeature,
   columnPinningFeature,
@@ -181,8 +185,6 @@ export const Table = <
 
   const columnOrderAtom = useCreateAtom<ColumnOrderState>(getColumnIds());
 
-  const columnOrder = useSelector(columnOrderAtom);
-
   const table = useTable({
     ...useTableProps,
     atoms: {
@@ -221,13 +223,13 @@ export const Table = <
 
   const tableRows = table.getRowModel().rows;
 
-  const previousOrderRef = useRef<ColumnOrderState>(columnOrder);
+  const columnOrderAtDragStartRef = useRef<ColumnOrderState>(getColumnIds());
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { canceled, operation } = event;
 
     if (canceled) {
-      columnOrderAtom.set(previousOrderRef.current);
+      columnOrderAtom.set(columnOrderAtDragStartRef.current);
 
       return;
     }
@@ -239,19 +241,37 @@ export const Table = <
     }
   };
 
+  const onDragOver = (event: DragOverEvent) => {
+    const { source } = event.operation;
+    handleDragEvent({
+      setOrderIfMatchesOriginalIndex: true,
+      source,
+    });
+  };
+
+  const onDragStart = () => {
+    columnOrderAtDragStartRef.current = getColumnIds();
+  };
+
   const handleDragEvent = ({
+    setOrderIfMatchesOriginalIndex,
     source,
   }: {
+    setOrderIfMatchesOriginalIndex?: boolean;
     source: DragMoveEvent['operation']['source'];
   }) => {
     if (isSortable(source)) {
       const { index, initialIndex } = source;
 
-      if (initialIndex !== index) {
+      if (setOrderIfMatchesOriginalIndex || initialIndex !== index) {
         let updatedColumnOrder: ColumnOrderState = [];
 
-        table.setColumnOrder((prevColumnOrder) => {
-          updatedColumnOrder = arrayMove(prevColumnOrder, initialIndex, index);
+        table.setColumnOrder(() => {
+          updatedColumnOrder = arrayMove(
+            columnOrderAtDragStartRef.current,
+            initialIndex,
+            index,
+          );
 
           return updatedColumnOrder;
         });
@@ -268,7 +288,9 @@ export const Table = <
   }, [pathname]);
 
   useLayoutEffect(() => {
-    table.resetRowSelection();
+    if (table.getIsSomeRowsSelected()) {
+      table.resetRowSelection();
+    }
   }, [data]);
 
   useLayoutEffect(() => {
@@ -289,9 +311,8 @@ export const Table = <
             <ScrollArea.Content className="h-full">
               <DragDropProvider
                 onDragEnd={handleDragEnd}
-                onDragStart={() => {
-                  previousOrderRef.current = columnOrder;
-                }}
+                onDragOver={onDragOver}
+                onDragStart={onDragStart}
               >
                 <table className="table md:table-fixed size-full overflow-auto border-spacing-0 border-separate">
                   <thead
@@ -470,6 +491,7 @@ const TableHeader = <TData extends RowData>(
   return (
     <th
       className={twJoin(
+        isDragging && 'opacity-50',
         'px-2 py-1 whitespace-nowrap md:whitespace-normal',
         renderSettings ? 'text-right' : 'text-left',
         tableCellClasses,
