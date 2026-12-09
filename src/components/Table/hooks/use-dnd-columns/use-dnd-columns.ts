@@ -51,8 +51,8 @@ export const useDnDColumns = <TData extends RowData>(
   const onDragOver = (event: DragOverEvent) => {
     const { source } = event.operation;
     handleDragEvent({
-      setOrderIfMatchesOriginalIndex: true,
       source,
+      updateOnEveryChange: true,
     });
   };
 
@@ -61,27 +61,28 @@ export const useDnDColumns = <TData extends RowData>(
   };
 
   const handleDragEvent = ({
-    setOrderIfMatchesOriginalIndex,
     source,
+    updateOnEveryChange,
   }: {
-    setOrderIfMatchesOriginalIndex?: boolean;
     source: DragMoveEvent['operation']['source'];
+    /**
+     * @default false
+     *
+     * If `true` will return the updated
+     */
+    updateOnEveryChange?: boolean;
   }) => {
     if (isSortable(source)) {
       const { index, initialIndex } = source;
 
-      if (setOrderIfMatchesOriginalIndex || initialIndex !== index) {
-        let updatedColumnOrder: ColumnOrderState = [];
+      if (updateOnEveryChange || initialIndex !== index) {
+        const updatedColumnOrder = arrayMove(
+          columnOrderAtDragStartRef.current,
+          initialIndex,
+          index,
+        );
 
-        table.setColumnOrder(() => {
-          updatedColumnOrder = arrayMove(
-            columnOrderAtDragStartRef.current,
-            initialIndex,
-            index,
-          );
-
-          return updatedColumnOrder;
-        });
+        table.setColumnOrder(updatedColumnOrder);
 
         return updatedColumnOrder;
       }
