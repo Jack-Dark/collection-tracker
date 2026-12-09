@@ -1,9 +1,4 @@
 import type {
-  DragEndEvent,
-  DragMoveEvent,
-  DragOverEvent,
-} from '@dnd-kit/react';
-import type {
   Cell,
   ColumnOrderState,
   Header,
@@ -22,9 +17,8 @@ import type {
 
 import { ScrollArea } from '@base-ui/react';
 import { RestrictToHorizontalAxis } from '@dnd-kit/abstract/modifiers';
-import { arrayMove } from '@dnd-kit/helpers';
 import { DragDropProvider } from '@dnd-kit/react';
-import { isSortable, useSortable } from '@dnd-kit/react/sortable';
+import { useSortable } from '@dnd-kit/react/sortable';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import { useKeyHold } from '@tanstack/react-hotkeys';
 import { useLocation } from '@tanstack/react-router';
@@ -41,7 +35,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import { twJoin, twMerge } from 'tailwind-merge';
 
 import type { NotificationType } from '../Notifications/Notifications.types';
@@ -54,6 +48,7 @@ import { CheckboxField } from '../Fields/CheckboxField';
 import { TableActions } from './components/TableActions';
 import { TablePagination } from './components/TablePagination';
 import { TableSettingsMenu } from './components/TableSettingsMenu';
+import { useDnDColumns } from './hooks/use-dnd-columns';
 
 const tableCellClasses = twJoin(
   'text-left px-2 py-1 border-b-theme-surface-3 border-b z-0 min-h-9',
@@ -169,21 +164,7 @@ export const Table = <
   sort,
   ...useTableProps
 }: TablePropsDef<TableFeaturesDef, TData, TSortByField, TSortByData>) => {
-  const getColumnIds = () => {
-    return columns.map((col) => {
-      if (col.id) {
-        return col.id;
-      }
-
-      if ('accessorKey' in col && typeof col.accessorKey === 'string') {
-        return col.accessorKey;
-      }
-
-      throw Error('Your table column is missing an accessoryKey or ID.');
-    });
-  };
-
-  const columnOrderAtom = useCreateAtom<ColumnOrderState>(getColumnIds());
+  const columnOrderAtom = useCreateAtom<ColumnOrderState>([]);
 
   const table = useTable({
     ...useTableProps,
@@ -197,6 +178,12 @@ export const Table = <
     getRowId,
   });
 
+  const { onDragEnd, onDragOver, onDragStart } = useDnDColumns({
+    columnOrderAtom,
+    columns,
+    handleOnColumnOrderChange,
+    table,
+  });
   const isShiftHeld = useKeyHold('Shift');
 
   const [lastSelectedRowId, setLastSelectedRowId] = useState<
@@ -223,64 +210,6 @@ export const Table = <
 
   const tableRows = table.getRowModel().rows;
 
-  const columnOrderAtDragStartRef = useRef<ColumnOrderState>(getColumnIds());
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { canceled, operation } = event;
-
-    if (canceled) {
-      columnOrderAtom.set(columnOrderAtDragStartRef.current);
-
-      return;
-    }
-
-    const updatedColumnOrder = handleDragEvent({ source: operation.source });
-
-    if (updatedColumnOrder) {
-      handleOnColumnOrderChange?.(updatedColumnOrder);
-    }
-  };
-
-  const onDragOver = (event: DragOverEvent) => {
-    const { source } = event.operation;
-    handleDragEvent({
-      setOrderIfMatchesOriginalIndex: true,
-      source,
-    });
-  };
-
-  const onDragStart = () => {
-    columnOrderAtDragStartRef.current = getColumnIds();
-  };
-
-  const handleDragEvent = ({
-    setOrderIfMatchesOriginalIndex,
-    source,
-  }: {
-    setOrderIfMatchesOriginalIndex?: boolean;
-    source: DragMoveEvent['operation']['source'];
-  }) => {
-    if (isSortable(source)) {
-      const { index, initialIndex } = source;
-
-      if (setOrderIfMatchesOriginalIndex || initialIndex !== index) {
-        let updatedColumnOrder: ColumnOrderState = [];
-
-        table.setColumnOrder(() => {
-          updatedColumnOrder = arrayMove(
-            columnOrderAtDragStartRef.current,
-            initialIndex,
-            index,
-          );
-
-          return updatedColumnOrder;
-        });
-
-        return updatedColumnOrder;
-      }
-    }
-  };
-
   useLayoutEffect(() => {
     if (table.getIsSomeRowsSelected()) {
       table.resetRowSelection();
@@ -292,10 +221,6 @@ export const Table = <
       table.resetRowSelection();
     }
   }, [data]);
-
-  useLayoutEffect(() => {
-    columnOrderAtom.set(getColumnIds());
-  }, [columns]);
 
   return (
     <div
@@ -310,7 +235,7 @@ export const Table = <
           <ScrollArea.Viewport className="h-full">
             <ScrollArea.Content className="h-full">
               <DragDropProvider
-                onDragEnd={handleDragEnd}
+                onDragEnd={onDragEnd}
                 onDragOver={onDragOver}
                 onDragStart={onDragStart}
               >
