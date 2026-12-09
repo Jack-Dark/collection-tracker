@@ -29,7 +29,8 @@ export const getCustomFieldTableColumnId = <TId extends string | number>(
 export const getCollectionItemsTableColumns = (
   props: GetCollectionItemsTableColumnsPropsDef,
 ) => {
-  const { customFields, form, onCancel, onEditClick } = props;
+  const { customFields, form, isBulkUpdateEnabled, onCancel, onEditClick } =
+    props;
 
   const sortedCustomFields = _.sortBy(customFields, ({ order }) => {
     return order;
@@ -72,7 +73,8 @@ export const getCollectionItemsTableColumns = (
             ? 100
             : 250;
 
-      const suggestedSize = customField.name.length * 13;
+      const suggestedSize =
+        customField.name.length * 13 + (isBulkUpdateEnabled ? 26 : 0);
 
       return columnHelper.accessor('customFieldValues', {
         cell: ({ row }) => {
@@ -94,7 +96,7 @@ export const getCollectionItemsTableColumns = (
         meta: {
           isReorderable: true,
         },
-        size: suggestedSize > minSize ? suggestedSize : minSize,
+        minSize: suggestedSize > minSize ? suggestedSize : minSize,
       });
     }),
     columnHelper.accessor('editionDetails', {

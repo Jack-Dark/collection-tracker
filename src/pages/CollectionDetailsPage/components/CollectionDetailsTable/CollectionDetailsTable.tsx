@@ -66,19 +66,24 @@ export const CollectionDetailsTable = () => {
     ]);
   };
 
-  const { addToEditingRowIds, isEditing, resetEditingRowIds } =
-    useEditingCollectionItemsRowIds();
+  const {
+    addToEditingRowIds,
+    isBulkUpdateEnabled,
+    isEditing,
+    resetEditingRowIds,
+  } = useEditingCollectionItemsRowIds();
 
   const columns = useMemo(() => {
     const columns = getCollectionItemsTableColumns({
       customFields: data.collection?.customFields || [],
       form,
+      isBulkUpdateEnabled,
       onCancel,
       onEditClick: addToEditingRowIds,
     });
 
     return columns;
-  }, [data.collection?.customFields]);
+  }, [data.collection?.customFields, isBulkUpdateEnabled]);
 
   const { onUpdateCollectionItemsQueries } =
     useOnUpdateCollectionItemsQueries();

@@ -48,6 +48,7 @@ export const useEditingRowIds = (atom: Atom<string[]>) => {
   };
 
   const isEditing = !!editingRowIds.length;
+  const isBulkUpdateEnabled = editingRowIds.length > 1;
 
   return {
     addToEditingRowIds,
@@ -55,6 +56,7 @@ export const useEditingRowIds = (atom: Atom<string[]>) => {
     getHasNewRecord,
     getIsEditingRowId,
     getLastNewRecordIndex,
+    isBulkUpdateEnabled,
     isEditing,
     removeFromEditingRowIds,
     resetEditingRowIds,
