@@ -60,18 +60,16 @@ export const useDnDColumns = <TData extends RowData>(
     columnOrderAtDragStartRef.current = getColumnIds();
   };
 
-  const handleDragEvent = ({
-    source,
-    updateOnEveryChange,
-  }: {
+  const handleDragEvent = (props: {
     source: DragMoveEvent['operation']['source'];
     /**
+     * @description If `true`, will return the updated column order even if the current index matches the starting index.
      * @default false
-     *
-     * If `true` will return the updated
      */
     updateOnEveryChange?: boolean;
   }) => {
+    const { source, updateOnEveryChange } = props;
+
     if (isSortable(source)) {
       const { index, initialIndex } = source;
 
