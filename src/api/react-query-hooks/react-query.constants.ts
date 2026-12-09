@@ -24,7 +24,10 @@ const createMutationKeys = <TSuffix extends string>(suffix: TSuffix) => {
 export const reactMutationKeys = {
   collectionItems: createMutationKeys('collection-items'),
   collections: createMutationKeys('collections'),
-  customFields: createMutationKeys('custom-fields'),
+  customFields: {
+    ...createMutationKeys('custom-fields'),
+    order: createMutationKeys('custom-fields-order'),
+  },
   customFieldValues: {
     ...createMutationKeys('custom-field-values'),
     bulkUpdate: 'bulk-update-custom-field-values',

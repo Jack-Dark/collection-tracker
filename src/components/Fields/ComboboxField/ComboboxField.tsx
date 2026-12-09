@@ -280,9 +280,13 @@ export const ComboboxField = <
           {Array.isArray(value) && !!value.length && (
             <DragDropProvider
               onDragEnd={(event) => {
-                if (event.canceled) return;
+                const { canceled, operation } = event;
 
-                const { source } = event.operation;
+                if (canceled) {
+                  return;
+                }
+
+                const { source } = operation;
 
                 if (isSortable(source)) {
                   const { index, initialIndex } = source;

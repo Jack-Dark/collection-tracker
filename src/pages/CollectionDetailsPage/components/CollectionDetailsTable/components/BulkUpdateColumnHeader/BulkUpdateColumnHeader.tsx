@@ -14,7 +14,7 @@ export const BulkUpdateColumnHeader = (
 ) => {
   const { customField, form } = props;
 
-  const { editingRowIds } = useEditingCollectionItemsRowIds();
+  const { isBulkUpdateEnabled } = useEditingCollectionItemsRowIds();
 
   const [showBulkUpdateDialog, hideBulkUpdateDialog] = useDialog(() => {
     return (
@@ -31,9 +31,8 @@ export const BulkUpdateColumnHeader = (
       className="flex gap-2 items-center"
       data-custom-field-id={customField.id}
     >
-      {customField.name}
-
-      {editingRowIds.length > 1 && (
+      <span className="whitespace-nowrap">{customField.name}</span>
+      {isBulkUpdateEnabled && (
         <Popover
           description="Bulk Update"
           isTriggerButton
@@ -47,7 +46,7 @@ export const BulkUpdateColumnHeader = (
                   />
                 }
                 onClick={showBulkUpdateDialog}
-                size="sm"
+                size="xs"
                 variant="secondary"
               />
             );

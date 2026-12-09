@@ -1,10 +1,16 @@
+import type { ColumnOrderState } from '@tanstack/react-table';
+
 import { useForm } from '@tanstack/react-form';
 import { useParams, useSearch } from '@tanstack/react-router';
 import { useSelector } from '@tanstack/react-store';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+
+import type { UpdateCustomFieldsOrderRequestArgsDef } from '#/api/routes/custom-fields/update-custom-fields-order/update-custom-fields-order.types';
 
 import { useInvalidateGetCollectionDetailsById } from '#/api/routes/collections/get-collection-details-by-id/get-collection-details-by-id.react-query';
+import { useInvalidateGetPaginatedCollections } from '#/api/routes/collections/get-paginated-collections/get-paginated-collections.react-query';
 import { useDeleteUnusedCustomFieldValues } from '#/api/routes/custom-field-values/delete-unused-custom-field-values/delete-unused-custom-field-values.react-query';
+import { useUpdateCustomFieldsOrder } from '#/api/routes/custom-fields/update-custom-fields-order/update-custom-fields-order.react-query';
 import { Table } from '#/components/Table';
 
 import {
@@ -13,7 +19,10 @@ import {
 } from '../../CollectionDetailsPage';
 import { useEditingCollectionItemsRowIds } from '../../hooks/use-editing-collection-items-row-ids';
 import { useOnUpdateCollectionItemsQueries } from '../../hooks/use-on-update-collection-items-queries';
-import { getCollectionItemsTableColumns } from './CollectionDetailsTable.columns';
+import {
+  getCollectionItemsTableColumns,
+  getCustomFieldTableColumnId,
+} from './CollectionDetailsTable.columns';
 import { CollectionDetailsAboveTableActions } from './components/CollectionDetailsAboveTableActions';
 import { CollectionDetailsFiltersContent } from './components/CollectionItemsFiltersContent';
 import {
@@ -30,6 +39,9 @@ export const CollectionDetailsTable = () => {
   const { id } = useParams({ from: '/_protected/collections/$id' });
   const collectionId = Number(id);
   const search = useSearch({ from: '/_protected/collections/$id' });
+
+  const [invalidateOnUnmount, setInvalidateOnUnmount] =
+    useState<boolean>(false);
 
   const invalidateGetCollectionDetailsById =
     useInvalidateGetCollectionDetailsById();
@@ -54,17 +66,24 @@ export const CollectionDetailsTable = () => {
     ]);
   };
 
-  const { addToEditingRowIds, isEditing, resetEditingRowIds } =
-    useEditingCollectionItemsRowIds();
+  const {
+    addToEditingRowIds,
+    isBulkUpdateEnabled,
+    isEditing,
+    resetEditingRowIds,
+  } = useEditingCollectionItemsRowIds();
 
   const columns = useMemo(() => {
-    return getCollectionItemsTableColumns({
+    const columns = getCollectionItemsTableColumns({
       customFields: data.collection?.customFields || [],
       form,
+      isBulkUpdateEnabled,
       onCancel,
       onEditClick: addToEditingRowIds,
     });
-  }, [data.collection?.customFields]);
+
+    return columns;
+  }, [data.collection?.customFields, isBulkUpdateEnabled]);
 
   const { onUpdateCollectionItemsQueries } =
     useOnUpdateCollectionItemsQueries();
@@ -119,10 +138,58 @@ export const CollectionDetailsTable = () => {
     }, []);
   }, [formErrors]);
 
+  const invalidateGetPaginatedCollections =
+    useInvalidateGetPaginatedCollections();
+  const { onUpdateCustomFieldsOrder } = useUpdateCustomFieldsOrder({
+    onSuccess: async () => {
+      await invalidateGetPaginatedCollections();
+      setInvalidateOnUnmount(true);
+    },
+  });
+
+  const handleOnColumnOrderChange = async (columnIds: ColumnOrderState) => {
+    // ? falsy value which will be filtered out
+    const falsyValue = -1;
+
+    const customFieldIds = columnIds
+      .map((colId) => {
+        const customFieldColumnIdPattern = new RegExp(
+          getCustomFieldTableColumnId('(\\d+)'),
+        );
+        const matchArray = colId.match(customFieldColumnIdPattern);
+        const columnIdMatch = matchArray?.[1];
+
+        if (columnIdMatch) {
+          return Number(columnIdMatch);
+        } else {
+          return falsyValue;
+        }
+      })
+      .filter((value) => {
+        return value !== falsyValue;
+      });
+
+    const formattedRecords: UpdateCustomFieldsOrderRequestArgsDef =
+      customFieldIds.map((customFieldId, index) => {
+        return {
+          collectionId,
+          customFieldId,
+          order: index,
+        };
+      });
+
+    await onUpdateCustomFieldsOrder(formattedRecords);
+  };
+
   useEffect(() => {
     // ? clear edit state on unmount
-    return resetEditingRowIds;
-  }, []);
+    return () => {
+      resetEditingRowIds();
+      if (invalidateOnUnmount) {
+        invalidateGetCollectionDetailsById({ id: collectionId });
+      }
+    };
+  }, [invalidateOnUnmount]);
 
   return (
     <form.Field name="collectionItems">
@@ -147,6 +214,7 @@ export const CollectionDetailsTable = () => {
             }}
             columns={columns}
             data={field.value}
+            disableColumnSort={isEditing}
             disableRowSelection={isEditing}
             filters={{
               ...filtersProps,
@@ -164,6 +232,7 @@ export const CollectionDetailsTable = () => {
 
               return isError ? { 'data-status': 'error' } : {};
             }}
+            handleOnColumnOrderChange={handleOnColumnOrderChange}
             pagination={paginationProps}
             search={searchProps}
             settings={settingsProps}

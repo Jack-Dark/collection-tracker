@@ -20,10 +20,17 @@ const columnHelper = createColumnHelper<
   CreateOrUpdateCollectionItemFormRowDataDef
 >();
 
+export const getCustomFieldTableColumnId = <TId extends string | number>(
+  id: TId,
+) => {
+  return `custom-field-id-${id}` as const;
+};
+
 export const getCollectionItemsTableColumns = (
   props: GetCollectionItemsTableColumnsPropsDef,
 ) => {
-  const { customFields, form, onCancel, onEditClick } = props;
+  const { customFields, form, isBulkUpdateEnabled, onCancel, onEditClick } =
+    props;
 
   const sortedCustomFields = _.sortBy(customFields, ({ order }) => {
     return order;
@@ -41,6 +48,7 @@ export const getCollectionItemsTableColumns = (
         );
       },
       header: 'Name',
+      id: 'name',
       size: 250,
     }),
     columnHelper.accessor('images', {
@@ -54,9 +62,20 @@ export const getCollectionItemsTableColumns = (
         );
       },
       header: 'Images',
+      id: 'images',
       size: 250,
     }),
     ...sortedCustomFields.map((customField) => {
+      const minSize =
+        customField.type === 'boolean'
+          ? 100
+          : customField.type === 'number'
+            ? 100
+            : 250;
+
+      const suggestedSize =
+        customField.name.length * 13 + (isBulkUpdateEnabled ? 26 : 0);
+
       return columnHelper.accessor('customFieldValues', {
         cell: ({ row }) => {
           return (
@@ -73,13 +92,11 @@ export const getCollectionItemsTableColumns = (
             <BulkUpdateColumnHeader customField={customField} form={form} />
           );
         },
-        id: `custom-field-id-${customField.id}`,
-        minSize:
-          customField.type === 'boolean'
-            ? 100
-            : customField.type === 'number'
-              ? 100
-              : 250,
+        id: getCustomFieldTableColumnId(customField.id),
+        meta: {
+          isReorderable: true,
+        },
+        minSize: suggestedSize > minSize ? suggestedSize : minSize,
       });
     }),
     columnHelper.accessor('editionDetails', {
@@ -93,6 +110,7 @@ export const getCollectionItemsTableColumns = (
         );
       },
       header: 'Edition',
+      id: 'editionDetails',
       size: 200,
     }),
     columnHelper.accessor('notes', {
@@ -106,6 +124,7 @@ export const getCollectionItemsTableColumns = (
         );
       },
       header: 'Notes',
+      id: 'notes',
       size: 250,
     }),
     columnHelper.accessor('createdAt', {
@@ -119,6 +138,7 @@ export const getCollectionItemsTableColumns = (
         );
       },
       header: 'Added',
+      id: 'createdAt',
     }),
     columnHelper.accessor('id', {
       cell: ({ row }) => {

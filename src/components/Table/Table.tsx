@@ -1,4 +1,5 @@
 import type {
+  ColumnOrderState,
   Row,
   RowData,
   Table as TableDef,
@@ -8,39 +9,43 @@ import type {
 import type { HTMLAttributes, JSXElementConstructor } from 'react';
 
 import { ScrollArea } from '@base-ui/react';
+import { DragDropProvider } from '@dnd-kit/react';
 import { useKeyHold } from '@tanstack/react-hotkeys';
 import { useLocation } from '@tanstack/react-router';
+import { useCreateAtom } from '@tanstack/react-store';
 import {
+  columnOrderingFeature,
+  columnPinningFeature,
   columnSizingFeature,
   columnVisibilityFeature,
   coreRowModelsFeature,
-  flexRender,
+  metaHelper,
   rowSelectionFeature,
   tableFeatures,
   useTable,
 } from '@tanstack/react-table';
 import { useLayoutEffect, useMemo, useState } from 'react';
-import { twJoin, twMerge } from 'tailwind-merge';
+import { twMerge } from 'tailwind-merge';
 
 import type { NotificationType } from '../Notifications/Notifications.types';
 import type { TableActionsPropsDef } from './components/TableActions/TableActions.types';
 import type { TablePaginationPropsDef } from './components/TablePagination/TablePagination.types';
 import type { TableSettingsMenuPropsDef } from './components/TableSettingsMenu/TableSettingsMenu.types';
 
-import { CheckboxField } from '../Fields/CheckboxField';
 import { TableActions } from './components/TableActions';
+import { TableCell } from './components/TableCell';
+import { TableHeader } from './components/TableHeader';
 import { TablePagination } from './components/TablePagination';
-import { TableSettingsMenu } from './components/TableSettingsMenu';
+import { useDnDColumns } from './hooks/use-dnd-columns';
 
-const tableCellClasses = twJoin(
-  'text-left px-2 py-1 border-b z-0 min-h-9',
-  'first:sticky first:left-0 first:z-1 first:border-r first:border-r-transparent first:group-data-overflow-x-start:border-r-theme-surface-3',
-  'last:sticky last:right-0 last:z-1 last:border-l last:border-l-transparent last:group-data-overflow-x-end:border-l-theme-surface-3',
+const tableBaseRowClasses = 'h8 bg-theme-surface-1';
+const tableHeadRowClasses = twMerge(
+  tableBaseRowClasses,
+  'border-b border-b-theme-surface-3',
 );
-
-const tableRowClasses = twMerge(
-  'h-8 hover:bg-primary-100 dark:hover:bg-primary-950 not-last:*:border-b',
-  'even:bg-theme-surface-1',
+const tableBodyRowClasses = twMerge(
+  tableBaseRowClasses,
+  'hover:bg-primary-100 dark:hover:bg-primary-950 not-last:*:border-b',
   'odd:bg-theme-surface-2',
   'data-[status="error"]:light:bg-red-100 data-[status="error"]:dark:bg-red-950 data-[status="error"]:light:hover:bg-red-200 data-[status="error"]:dark:hover:bg-red-900',
   'data-[status="warning"]:light:bg-amber-100 data-[status="warning"]:dark:bg-amber-800 data-[status="warning"]:hover:bg-amber-200 data-[status="warning"]:dark:hover:bg-amber-900',
@@ -75,14 +80,21 @@ export type TablePropsDef<
   Partial<Pick<TableOptions<TTableFeatures, TData>, 'features'>> &
   TableActionsPropsDef<TSortByField, TSortByData> & {
     AboveTableComponent?: AboveTableComponentDef<TTableFeatures, TData>;
+    disableColumnSort?: boolean;
     disableRowSelection?: boolean;
     getRowProps?: GetRowProps<TTableFeatures, TData>;
+    handleOnColumnOrderChange?: (
+      columnIds: ColumnOrderState,
+    ) => void | Promise<void>;
     pagination?: TablePaginationPropsDef;
     settings?: TableSettingsMenuPropsDef;
     showRowSelection?: boolean;
   };
 
 export const defaultTableFeatures = tableFeatures({
+  columnMeta: metaHelper<{ isReorderable?: boolean }>(),
+  columnOrderingFeature,
+  columnPinningFeature,
   columnSizingFeature,
   columnVisibilityFeature,
   coreRowModelsFeature,
@@ -117,6 +129,7 @@ export const Table = <
   AboveTableComponent,
   columns,
   data,
+  disableColumnSort,
   disableRowSelection,
   features,
   filters,
@@ -125,6 +138,7 @@ export const Table = <
     return String(row?.id || index);
   },
   getRowProps,
+  handleOnColumnOrderChange,
   pagination,
   search,
   settings,
@@ -132,15 +146,26 @@ export const Table = <
   sort,
   ...useTableProps
 }: TablePropsDef<TableFeaturesDef, TData, TSortByField, TSortByData>) => {
+  const columnOrderAtom = useCreateAtom<ColumnOrderState>([]);
+
   const table = useTable({
     ...useTableProps,
+    atoms: {
+      columnOrder: columnOrderAtom,
+    },
     columns,
     data,
     enableRowSelection: showRowSelection,
-    features: { ...defaultTableFeatures, ...features },
+    features: features || defaultTableFeatures,
     getRowId,
   });
 
+  const { onDragEnd, onDragOver, onDragStart } = useDnDColumns({
+    columnOrderAtom,
+    columns,
+    handleOnColumnOrderChange,
+    table,
+  });
   const isShiftHeld = useKeyHold('Shift');
 
   const [lastSelectedRowId, setLastSelectedRowId] = useState<
@@ -165,6 +190,8 @@ export const Table = <
 
   const { pathname } = useLocation();
 
+  const tableRows = table.getRowModel().rows;
+
   useLayoutEffect(() => {
     if (table.getIsSomeRowsSelected()) {
       table.resetRowSelection();
@@ -172,10 +199,10 @@ export const Table = <
   }, [pathname]);
 
   useLayoutEffect(() => {
-    table.resetRowSelection();
+    if (table.getIsSomeRowsSelected()) {
+      table.resetRowSelection();
+    }
   }, [data]);
-
-  const tableRows = table.getRowModel().rows;
 
   return (
     <div
@@ -189,168 +216,123 @@ export const Table = <
         <ScrollArea.Root className="group h-full">
           <ScrollArea.Viewport className="h-full">
             <ScrollArea.Content className="h-full">
-              <table className="table md:table-fixed size-full overflow-auto border-spacing-0 border-separate">
-                <thead className="sticky top-0 z-2 group-data-overflow-y-start:shadow-[0_0_2rem_rgba(0,0,0,.25)]">
-                  {table.getHeaderGroups().map((hg) => {
-                    return (
-                      <tr className={tableRowClasses} key={hg.id}>
-                        {hg.headers.map((header, index) => {
-                          const showSelectionCheckbox =
-                            index === 0 && showRowSelection;
+              <DragDropProvider
+                onDragEnd={onDragEnd}
+                onDragOver={onDragOver}
+                onDragStart={onDragStart}
+              >
+                <table className="table md:table-fixed size-full overflow-auto border-spacing-0 border-separate">
+                  <thead
+                    className={twMerge(
+                      tableHeadRowClasses,
+                      'sticky top-0 z-2 group-data-overflow-y-start:shadow-[0_0_2rem_rgba(0,0,0,.25)]',
+                    )}
+                  >
+                    {table.getHeaderGroups().map((hg) => {
+                      return (
+                        <tr className={tableHeadRowClasses} key={hg.id}>
+                          {hg.headers.map((header, index) => {
+                            const checked = table.getIsAllRowsSelected();
+                            const indeterminate = table.getIsSomeRowsSelected();
 
-                          const headerContent = flexRender(
-                            header.column.columnDef.header,
-                            header.getContext(),
-                          );
+                            const toggleAllRowsSelected =
+                              table.getToggleAllRowsSelectedHandler();
 
-                          const checked = table.getIsAllRowsSelected();
-                          const indeterminate = table.getIsSomeRowsSelected();
+                            const isReorderable =
+                              header.column.columnDef.meta?.isReorderable;
 
-                          const renderSettings =
-                            index === hg.headers.length - 1 && settings;
+                            return (
+                              <TableHeader
+                                checked={checked}
+                                disableColumnSort={disableColumnSort}
+                                disableRowSelection={disableRowSelection}
+                                header={header}
+                                indeterminate={indeterminate}
+                                index={index}
+                                isReorderable={isReorderable}
+                                key={header.id}
+                                numHeaders={hg.headers.length}
+                                setLastSelectedRowId={setLastSelectedRowId}
+                                settings={settings}
+                                showRowSelection={showRowSelection}
+                                toggleAllRowsSelected={toggleAllRowsSelected}
+                              />
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
+                  </thead>
+                  <tbody className="overflow-auto min-h-100">
+                    {tableRows.map((row) => {
+                      const onCheckedChange = (checked: boolean) => {
+                        const { rows } = table.getRowModel();
+                        const rowId = row.id;
 
-                          return (
-                            <th
-                              className={twJoin(
-                                'px-2 py-1 whitespace-nowrap md:whitespace-normal',
-                                renderSettings ? 'text-right' : 'text-left',
-                                tableCellClasses,
-                              )}
-                              colSpan={header.colSpan}
-                              key={header.id}
-                              style={{ width: `${header.getSize()}px` }}
-                            >
-                              {showSelectionCheckbox ? (
-                                <div className="flex items-center gap-2">
-                                  <CheckboxField
-                                    aria-label={
-                                      checked
-                                        ? 'Unselect all rows'
-                                        : 'Select all rows'
-                                    }
-                                    checked={checked}
-                                    disabled={disableRowSelection}
-                                    indeterminate={indeterminate}
-                                    onCheckedChange={(_checked, { event }) => {
-                                      const toggleAllRowsSelected =
-                                        table.getToggleAllRowsSelectedHandler();
+                        if (isShiftHeld && lastSelectedRowId) {
+                          const currentIndex = row.index;
+                          const prevIndex = rows.findIndex(({ id }) => {
+                            return id === lastSelectedRowId;
+                          });
 
-                                      setLastSelectedRowId(undefined);
-                                      toggleAllRowsSelected(event);
-                                    }}
-                                  />
-                                  {headerContent}
-                                </div>
-                              ) : (
-                                headerContent
-                              )}
+                          const rowsToToggle = getItemsInRange({
+                            currentIndex,
+                            items: rows,
+                            prevIndex,
+                          });
 
-                              {renderSettings && (
-                                <TableSettingsMenu {...settings} />
-                              )}
-                            </th>
-                          );
-                        })}
-                      </tr>
-                    );
-                  })}
-                </thead>
-                <tbody className="overflow-auto min-h-100">
-                  {tableRows.map((row) => {
-                    const onCheckedChange = (checked: boolean) => {
-                      const { rows } = table.getRowModel();
-                      const rowId = row.id;
-
-                      if (isShiftHeld && lastSelectedRowId) {
-                        const currentIndex = row.index;
-                        const prevIndex = rows.findIndex(({ id }) => {
-                          return id === lastSelectedRowId;
-                        });
-
-                        const rowsToToggle = getItemsInRange({
-                          currentIndex,
-                          items: rows,
-                          prevIndex,
-                        });
-
-                        rowsToToggle.forEach((row) => {
-                          row.toggleSelected(checked);
-                        });
-                      } else {
-                        row.toggleSelected();
-                      }
-
-                      table.setRowSelection((prevSelectedRows) => {
-                        const selectedRows = {
-                          ...prevSelectedRows,
-                        };
-                        if (checked) {
-                          selectedRows[rowId] = true;
+                          rowsToToggle.forEach((row) => {
+                            row.toggleSelected(checked);
+                          });
                         } else {
-                          delete selectedRows[rowId];
+                          row.toggleSelected();
                         }
 
-                        return selectedRows;
-                      });
-                      setLastSelectedRowId(rowId);
+                        table.setRowSelection((prevSelectedRows) => {
+                          const selectedRows = {
+                            ...prevSelectedRows,
+                          };
+                          if (checked) {
+                            selectedRows[rowId] = true;
+                          } else {
+                            delete selectedRows[rowId];
+                          }
 
-                      // ? clears any text highlighting
-                      document.getSelection()?.removeAllRanges();
-                    };
+                          return selectedRows;
+                        });
+                        setLastSelectedRowId(rowId);
 
-                    return (
-                      <tr
-                        className={tableRowClasses}
-                        data-row-id={row.id}
-                        key={row.id}
-                        {...getRowProps?.(row, tableRows)}
-                      >
-                        {row.getVisibleCells().map((cell, index) => {
-                          const { column } = cell;
+                        // ? clears any text highlighting
+                        document.getSelection()?.removeAllRanges();
+                      };
 
-                          const checked = row.getIsSelected();
-                          const disabled =
-                            disableRowSelection || !row.getCanSelect();
-
-                          const showSelectionCheckbox =
-                            index === 0 && showRowSelection;
-
-                          const cellContent = flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          );
-
-                          return (
-                            <td
-                              className={tableCellClasses}
-                              data-column-id={column.id}
-                              key={cell.id}
-                              style={{ width: `${column.getSize()}px` }}
-                            >
-                              {showSelectionCheckbox ? (
-                                <div className="relative h-full flex items-center gap-2">
-                                  <CheckboxField
-                                    aria-label={
-                                      checked ? 'Unselect row' : 'Select row'
-                                    }
-                                    checked={checked}
-                                    disabled={disabled}
-                                    onCheckedChange={onCheckedChange}
-                                  />
-                                  {cellContent}
-                                </div>
-                              ) : (
-                                cellContent
-                              )}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    );
-                  })}
-                  <tr data-spacer-row="" />
-                </tbody>
-              </table>
+                      return (
+                        <tr
+                          className={tableBodyRowClasses}
+                          data-row-id={row.id}
+                          key={row.id}
+                          {...getRowProps?.(row, tableRows)}
+                        >
+                          {row.getVisibleCells().map((cell, index) => {
+                            return (
+                              <TableCell
+                                cell={cell}
+                                disableRowSelection={disableRowSelection}
+                                index={index}
+                                key={cell.id}
+                                onCheckedChange={onCheckedChange}
+                                row={row}
+                                showRowSelection={showRowSelection}
+                              />
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
+                    <tr data-spacer-row="" />
+                  </tbody>
+                </table>
+              </DragDropProvider>
             </ScrollArea.Content>
           </ScrollArea.Viewport>
           <div
