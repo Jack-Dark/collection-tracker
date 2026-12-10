@@ -15,9 +15,9 @@ import { InputField } from '#/components/Fields/InputField';
 import { SelectField } from '#/components/Fields/SelectField';
 import { useSpinner } from '#/components/FullPageLoadingSpinner/useSpinner';
 
-import { customFieldTypeLabelsMap } from '../../CollectionsListCustomFieldsCell.constants';
-import { useLastEditedCustomField } from '../../hooks/use-last-edited-custom-field';
-import { customFieldTypeItems } from '../RenderCustomField/RenderCustomField.constants';
+import { customFieldTypeLabelsMap } from '../../../../CollectionsListCustomFieldsCell.constants';
+import { useLastEditedCustomField } from '../../../../hooks/use-last-edited-custom-field';
+import { customFieldTypeItems } from '../../../RenderCustomField/RenderCustomField.constants';
 
 export const AddOrEditCustomFieldDialog = (props: {
   form: CreateOrUpdateCollectionFormTypeDef;

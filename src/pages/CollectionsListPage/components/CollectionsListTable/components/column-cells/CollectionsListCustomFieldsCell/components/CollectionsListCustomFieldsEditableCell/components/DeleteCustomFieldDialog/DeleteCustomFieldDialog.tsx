@@ -7,8 +7,8 @@ import { useInvalidateGetCustomFields } from '#/api/routes/custom-fields/get-cus
 import { ConfirmDeleteDialog } from '#/components/ConfirmDeleteDialog';
 import { pluralize } from '#/helpers/pluralize';
 
-import { customFieldTypeLabelsMap } from '../../CollectionsListCustomFieldsCell.constants';
-import { useLastEditedCustomField } from '../../hooks/use-last-edited-custom-field';
+import { customFieldTypeLabelsMap } from '../../../../CollectionsListCustomFieldsCell.constants';
+import { useLastEditedCustomField } from '../../../../hooks/use-last-edited-custom-field';
 
 export const DeleteCustomFieldDialog = (props: {
   form: CreateOrUpdateCollectionFormTypeDef;

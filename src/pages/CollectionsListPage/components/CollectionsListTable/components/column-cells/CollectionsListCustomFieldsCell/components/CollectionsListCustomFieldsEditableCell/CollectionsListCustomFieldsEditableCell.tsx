@@ -16,9 +16,9 @@ import { ComboboxField } from '#/components/Fields/ComboboxField';
 import { useEditingCollectionsRowIds } from '#/pages/CollectionsListPage/hooks/use-editing-collections-row-ids';
 
 import { useLastEditedCustomField } from '../../hooks/use-last-edited-custom-field';
-import { AddOrEditCustomFieldDialog } from '../AddOrEditCustomFieldDialog';
-import { DeleteCustomFieldDialog } from '../DeleteCustomFieldDialog';
 import { RenderCustomField } from '../RenderCustomField';
+import { AddOrEditCustomFieldDialog } from './components/AddOrEditCustomFieldDialog';
+import { DeleteCustomFieldDialog } from './components/DeleteCustomFieldDialog';
 
 export const CollectionsListCustomFieldsEditableCell = (props: {
   form: CreateOrUpdateCollectionFormTypeDef;
