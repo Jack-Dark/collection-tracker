@@ -382,6 +382,7 @@ export const ComboboxField = <
                           item={listItem}
                           multiple={multiple}
                           SelectedIndicator={Combobox.ItemIndicator}
+                          setDisplayItems={setDisplayItems}
                         />
                       )}
                     </Combobox.Item>

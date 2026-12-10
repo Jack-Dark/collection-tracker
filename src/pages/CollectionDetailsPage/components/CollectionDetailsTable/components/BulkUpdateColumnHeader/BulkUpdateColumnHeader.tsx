@@ -12,7 +12,7 @@ import { BulkUpdateDialog } from './components/BulkUpdateDialog';
 export const BulkUpdateColumnHeader = (
   props: BulkUpdateColumnHeaderPropsDef,
 ) => {
-  const { customField, form } = props;
+  const { customField, form, isLastCustomFieldColumn } = props;
 
   const { isBulkUpdateEnabled } = useEditingCollectionItemsRowIds();
 
@@ -28,7 +28,7 @@ export const BulkUpdateColumnHeader = (
 
   return (
     <div
-      className="flex gap-2 items-center"
+      className="flex gap-2 items-center justify-between"
       data-custom-field-id={customField.id}
     >
       <span className="whitespace-nowrap">{customField.name}</span>

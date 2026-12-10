@@ -92,7 +92,7 @@ export const CollectionDetailsCustomFieldCell = (
                 fontSize="inherit"
               />
             ) : (
-              (cellValue?.toLocaleString() ?? <EmptyCellValue />)
+              <>{cellValue?.toLocaleString() ?? <EmptyCellValue />}</>
             )}
           </>
         );

@@ -36,6 +36,8 @@ export const getCollectionItemsTableColumns = (
     return order;
   });
 
+  const lastCustomFieldIndex = customFields.length - 1;
+
   return columnHelper.columns([
     columnHelper.accessor('name', {
       cell: ({ row }) => {
@@ -65,7 +67,9 @@ export const getCollectionItemsTableColumns = (
       id: 'images',
       size: 250,
     }),
-    ...sortedCustomFields.map((customField) => {
+    ...sortedCustomFields.map((customField, index) => {
+      const isLastCustomFieldColumn = lastCustomFieldIndex === index;
+
       const minSize =
         customField.type === 'boolean'
           ? 100
@@ -89,7 +93,11 @@ export const getCollectionItemsTableColumns = (
         },
         header: () => {
           return (
-            <BulkUpdateColumnHeader customField={customField} form={form} />
+            <BulkUpdateColumnHeader
+              customField={customField}
+              form={form}
+              isLastCustomFieldColumn={isLastCustomFieldColumn}
+            />
           );
         },
         id: getCustomFieldTableColumnId(customField.id),

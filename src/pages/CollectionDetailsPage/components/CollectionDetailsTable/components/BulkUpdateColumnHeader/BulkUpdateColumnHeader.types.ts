@@ -4,4 +4,5 @@ import type { CreateOrUpdateCollectionItemFormTypeDef } from '#/pages/Collection
 export type BulkUpdateColumnHeaderPropsDef = {
   customField: CustomFieldDataForCollectionDef<number>;
   form: CreateOrUpdateCollectionItemFormTypeDef;
+  isLastCustomFieldColumn: boolean;
 };

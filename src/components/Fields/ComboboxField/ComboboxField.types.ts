@@ -5,8 +5,10 @@ import type {
 } from '@base-ui/react';
 import type {
   DependencyList,
+  Dispatch,
   HTMLAttributes,
   JSXElementConstructor,
+  SetStateAction,
 } from 'react';
 
 import type { FieldWrapperProps } from '../FieldWrapper/FieldWrapper.types';
@@ -50,6 +52,8 @@ export type ComboboxFieldPropsDef<
         item: TValue;
         multiple: boolean | undefined;
         SelectedIndicator: typeof ComboboxItemIndicator;
+        /** Allows modifying the items defined within the Combobox component. */
+        setDisplayItems: Dispatch<SetStateAction<TValue[]>>;
       }
     >;
     sortItems?: (items: TValue[]) => TValue[];

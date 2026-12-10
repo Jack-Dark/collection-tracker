@@ -1,11 +1,13 @@
 import CheckIcon from '@mui/icons-material/Check';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import z from 'zod';
 
 import type { CustomFieldTypeDef } from '#/api/db/db-tables-schema.types';
 import type { CustomFieldDataForCollectionDef } from '#/api/routes/collections/get-paginated-collections/get-paginated-collections.types';
+import type { CustomFieldWithIdSchemaDef } from '#/api/routes/custom-fields/custom-fields.types';
 import type { CreateOrUpdateCollectionFormTypeDef } from '#/pages/CollectionsListPage/CollectionsListPage.types';
 
 import { baseCustomFieldSchema } from '#/api/routes/custom-fields/custom-fields.schema';
@@ -15,7 +17,6 @@ import { useDialog } from '#/components/Dialog/hooks/useDialog';
 import { ComboboxField } from '#/components/Fields/ComboboxField';
 import { useEditingCollectionsRowIds } from '#/pages/CollectionsListPage/hooks/use-editing-collections-row-ids';
 
-import { useLastEditedCustomField } from '../../hooks/use-last-edited-custom-field';
 import { RenderCustomField } from '../RenderCustomField';
 import { AddOrEditCustomFieldDialog } from './components/AddOrEditCustomFieldDialog';
 import { DeleteCustomFieldDialog } from './components/DeleteCustomFieldDialog';
@@ -31,36 +32,108 @@ export const CollectionsListCustomFieldsEditableCell = (props: {
 
   const isEditingRow = getIsEditingRowId(rowId);
 
-  const lastEditedCustomField = useLastEditedCustomField();
-
   const { data: customFieldsInDb } = useGetCustomFields({
     enabled: isEditingRow,
     placeholderData: [],
     requestArgs: {},
   });
 
+  const [customFieldToAddOrEdit, setCustomFieldToAddOrEdit] = useState<
+    CustomFieldWithIdSchemaDef | undefined
+  >();
+
   const [showAddOrEditCustomFieldsDialog, hideAddOrEditCustomFieldsDialog] =
     useDialog(() => {
       return (
-        <AddOrEditCustomFieldDialog
-          form={form}
-          onClose={hideAddOrEditCustomFieldsDialog}
-          rowIndex={rowIndex}
-        />
+        <form.Field name="records">
+          {(field) => {
+            return (
+              customFieldToAddOrEdit && (
+                <AddOrEditCustomFieldDialog
+                  onCancel={() => {
+                    if (typeof customFieldToAddOrEdit?.id === 'string') {
+                      const cleanedRecords = field.value.map((record) => {
+                        const filteredCustomFields = record.customFields.filter(
+                          (customField) => {
+                            return customField.id !== customFieldToAddOrEdit.id;
+                          },
+                        );
+
+                        return {
+                          ...record,
+                          customFields: filteredCustomFields,
+                        };
+                      });
+
+                      field.handleChange(cleanedRecords);
+                    }
+                  }}
+                  onHideDialog={hideAddOrEditCustomFieldsDialog}
+                  onSubmit={(updatedCustomField) => {
+                    const cleanedRecords = field.value.map((record) => {
+                      const updatedCustomFields = record.customFields
+                        .map((customField) => {
+                          const isSameRecord =
+                            customField.id === customFieldToAddOrEdit.id;
+
+                          return isSameRecord
+                            ? updatedCustomField
+                            : customField;
+                        })
+                        .map((item, index) => {
+                          return { ...item, order: index };
+                        });
+
+                      return { ...record, customFields: updatedCustomFields };
+                    });
+
+                    field.handleChange(cleanedRecords);
+                  }}
+                  value={customFieldToAddOrEdit}
+                />
+              )
+            );
+          }}
+        </form.Field>
       );
-    }, []);
+    }, [customFieldToAddOrEdit]);
+
+  const [customFieldToDelete, setCustomFieldToDelete] = useState<
+    CustomFieldWithIdSchemaDef | undefined
+  >();
 
   const [
     showConfirmDeleteCustomFieldDialog,
     hideConfirmDeleteCustomFieldDialog,
   ] = useDialog(() => {
     return (
-      <DeleteCustomFieldDialog
-        form={form}
-        onClose={hideConfirmDeleteCustomFieldDialog}
-      />
+      customFieldToDelete && (
+        <form.Field name="records">
+          {(field) => {
+            return (
+              <DeleteCustomFieldDialog
+                onHideDialog={hideConfirmDeleteCustomFieldDialog}
+                onSubmit={async () => {
+                  const cleanedRecords = field.value.map((record) => {
+                    const filteredCustomFields = record.customFields.filter(
+                      (customField) => {
+                        return customField.id !== customFieldToDelete.id;
+                      },
+                    );
+
+                    return { ...record, customFields: filteredCustomFields };
+                  });
+
+                  field.handleChange(cleanedRecords);
+                }}
+                value={customFieldToDelete}
+              />
+            );
+          }}
+        </form.Field>
+      )
     );
-  }, []);
+  }, [customFieldToDelete]);
 
   return (
     <form.ArrayField name={`records[${rowIndex}].customFields`}>
@@ -79,16 +152,13 @@ export const CollectionsListCustomFieldsEditableCell = (props: {
               ariaLabel="Custom Field"
               caseSensitiveCreation
               createNewItem={(trimmedQuery) => {
-                const index = field.value.length;
+                const nextIndex = field.value.length;
                 const newRecord = {
                   id: uuidv4() as unknown as number,
                   name: trimmedQuery,
-                  order: index,
+                  order: nextIndex,
                   type: null as unknown as CustomFieldTypeDef,
                 } satisfies CustomFieldDataForCollectionDef;
-
-                lastEditedCustomField.setIndex(index);
-                lastEditedCustomField.setData(newRecord);
 
                 return newRecord;
               }}
@@ -114,34 +184,25 @@ export const CollectionsListCustomFieldsEditableCell = (props: {
                 });
                 field.removeValue(matchingIndex);
               }}
-              onValueChange={(customFields) => {
-                const lastAddedIndex = customFields.findIndex((customField) => {
-                  return customField.id === lastEditedCustomField.data?.id;
-                });
-
-                if (lastAddedIndex >= 0) {
-                  lastEditedCustomField.setIndex(lastAddedIndex);
-                } else {
-                  lastEditedCustomField.setIndex(undefined);
-                }
-
-                const { success } = z
-                  .array(baseCustomFieldSchema)
-                  .safeParse(customFields);
-
-                if (!success) {
-                  showAddOrEditCustomFieldsDialog();
-                }
-
-                form.setFieldValue(
-                  field.name,
-                  customFields.map((customField, index) => {
+              onValueChange={(selectedCustomFields) => {
+                field.handleChange(
+                  selectedCustomFields.map((customField, index) => {
                     return {
                       ...customField,
                       order: index,
                     };
                   }),
                 );
+
+                const { success: isValidCustomField } = z
+                  .array(baseCustomFieldSchema)
+                  .safeParse(selectedCustomFields);
+
+                if (!isValidCustomField) {
+                  const lastIndex = selectedCustomFields.length - 1;
+                  setCustomFieldToAddOrEdit(selectedCustomFields[lastIndex]);
+                  showAddOrEditCustomFieldsDialog();
+                }
               }}
               placeholder="Input custom fields..."
               RenderChip={({ item }) => {
@@ -162,12 +223,7 @@ export const CollectionsListCustomFieldsEditableCell = (props: {
                             },
                           );
                           if (indexToEdit >= 0) {
-                            lastEditedCustomField.setIndex(indexToEdit);
-                            lastEditedCustomField.setData({
-                              ...item,
-                              order: indexToEdit,
-                            });
-
+                            setCustomFieldToAddOrEdit(item);
                             showAddOrEditCustomFieldsDialog();
                           }
                         }}
@@ -178,7 +234,12 @@ export const CollectionsListCustomFieldsEditableCell = (props: {
                   </div>
                 );
               }}
-              RenderItem={({ item, multiple, SelectedIndicator }) => {
+              RenderItem={({
+                item,
+                multiple,
+                SelectedIndicator,
+                setDisplayItems,
+              }) => {
                 return (
                   <div className="flex gap-2 items-center w-full">
                     <RenderCustomField item={item} />
@@ -197,20 +258,21 @@ export const CollectionsListCustomFieldsEditableCell = (props: {
                         e.stopPropagation();
 
                         if (typeof item.id === 'string') {
-                          lastEditedCustomField.setIndex(undefined);
-                          lastEditedCustomField.setData(undefined);
-                        } else {
-                          const itemIndex = field.value.findIndex(
+                          const filteredCustomFields = field.value.filter(
                             (customField) => {
-                              return customField.id === item.id;
+                              return customField.id !== item.id;
                             },
                           );
 
-                          lastEditedCustomField.setIndex(itemIndex);
-                          lastEditedCustomField.setData({
-                            ...item,
-                            order: itemIndex,
+                          field.handleChange(filteredCustomFields);
+
+                          setDisplayItems((prev) => {
+                            return prev.filter(({ id }) => {
+                              return id !== item.id;
+                            });
                           });
+                        } else {
+                          setCustomFieldToDelete(item);
                           showConfirmDeleteCustomFieldDialog();
                         }
                       }}
