@@ -94,6 +94,9 @@ export const getCollectionItemsTableColumns = (
         header: () => {
           return (
             <BulkUpdateColumnHeader
+              currentCustomFieldIds={sortedCustomFields.map(({ id }) => {
+                return id;
+              })}
               customField={customField}
               customFieldColumnIndex={index}
               form={form}

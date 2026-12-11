@@ -5,11 +5,11 @@ import AddIcon from '@mui/icons-material/Add';
 import CheckIcon from '@mui/icons-material/Check';
 import _ from 'lodash';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { twMerge } from 'tailwind-merge';
 import { v4 as uuidv4 } from 'uuid';
 
 import type {
   ComboboxFieldPropsDef,
-  ComboboxValueDef,
   TValueRecordDef,
 } from './ComboboxField.types';
 
@@ -259,17 +259,17 @@ export const ComboboxField = <
 
           debouncedOnInputValueChanged(query);
         }}
-        onValueChange={(
-          value:
-            | (TMultiple extends true ? never : null)
-            | ComboboxValueDef<TValue, TMultiple>,
-          eventDetails: Combobox.Root.ChangeEventDetails,
-        ) => {
+        onValueChange={(value, eventDetails) => {
           if (Array.isArray(value)) {
             value.forEach((item) => {
               delete item.creatable;
             });
           } else {
+            // @ts-expect-error
+            const valueLabel = itemToStringLabel(value);
+
+            setQuery(valueLabel);
+
             delete value?.creatable;
           }
           onValueChange?.(value, eventDetails);
@@ -328,23 +328,13 @@ export const ComboboxField = <
 
           <Combobox.Value>
             {() => {
-              const classNames =
-                'min-w-30 max-w-full p-1.5 border rounded-full border-theme-divider-2 dark:border-theme-divider-3 bg-theme-surface-1 dark:bg-theme-surface-2 dialog:dark:bg-theme-surface-1';
-
-              return multiple ? (
+              return (
                 <Combobox.Input
                   aria-label={ariaLabel}
                   autoFocus={autoFocus}
-                  className={classNames}
+                  className="min-w-30 max-w-full p-1.5 border rounded-full border-theme-divider-2 dark:border-theme-divider-3 bg-theme-surface-1 dark:bg-theme-surface-2 dialog:dark:bg-theme-surface-1"
                   placeholder={placeholder}
                   value={query}
-                />
-              ) : (
-                <Combobox.Input
-                  aria-label={ariaLabel}
-                  autoFocus={autoFocus}
-                  className={classNames}
-                  placeholder={placeholder}
                 />
               );
             }}
@@ -367,7 +357,12 @@ export const ComboboxField = <
                 {(listItem: TValue) => {
                   return listItem ? (
                     <Combobox.Item
-                      className="flex gap-2 items-center p-2 data-selected:not-data-highlighted:bg-theme-surface-selected data-highlighted:bg-theme-surface-highlighted cursor-pointer"
+                      className={twMerge(
+                        'flex gap-2 items-center p-2 data-selected:not-data-highlighted:bg-theme-surface-selected data-highlighted:bg-theme-surface-highlighted cursor-pointer',
+                        !multiple &&
+                          listItem.disabled &&
+                          'opacity-50 cursor-not-allowed',
+                      )}
                       disabled={listItem.disabled}
                       key={itemToStringValue(listItem)}
                       value={listItem}

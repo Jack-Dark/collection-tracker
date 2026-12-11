@@ -15,7 +15,7 @@ const getFieldItemLabel = (type: CustomFieldTypeDef) => {
 
 export const RenderCustomField = (
   props: PropsWithChildren<{
-    item: CustomFieldDataForCollectionDef<string | number>;
+    item: Omit<CustomFieldDataForCollectionDef<string | number>, 'order'>;
   }>,
 ) => {
   const { children, item } = props;

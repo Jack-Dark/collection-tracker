@@ -2,6 +2,7 @@ import type { CustomFieldDataForCollectionDef } from '#/api/routes/collections/g
 import type { CreateOrUpdateCollectionItemFormTypeDef } from '#/pages/CollectionDetailsPage/CollectionDetailsPage.types';
 
 export type BulkUpdateColumnHeaderPropsDef = {
+  currentCustomFieldIds: number[];
   customField: CustomFieldDataForCollectionDef<number>;
   customFieldColumnIndex: number;
   form: CreateOrUpdateCollectionItemFormTypeDef;

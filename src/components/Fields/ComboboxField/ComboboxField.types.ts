@@ -16,8 +16,8 @@ import type { FieldWrapperProps } from '../FieldWrapper/FieldWrapper.types';
 export type TValueRecordDef = {
   [key: string]: any;
   /** DO NOT USE. Added by the system if input can create new items. */
-  creatable?: true;
-  disabled?: true;
+  creatable?: boolean;
+  disabled?: boolean;
 };
 
 export type ComboboxValueDef<
