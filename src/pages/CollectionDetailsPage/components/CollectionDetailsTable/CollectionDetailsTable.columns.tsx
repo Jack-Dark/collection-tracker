@@ -95,6 +95,7 @@ export const getCollectionItemsTableColumns = (
           return (
             <BulkUpdateColumnHeader
               customField={customField}
+              customFieldColumnIndex={index}
               form={form}
               isLastCustomFieldColumn={isLastCustomFieldColumn}
             />

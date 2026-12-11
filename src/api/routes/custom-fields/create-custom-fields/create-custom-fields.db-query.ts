@@ -1,3 +1,5 @@
+import { and, eq, or } from 'drizzle-orm';
+
 import type { DbQueryArgsDef } from '#/auth/auth.types';
 
 import { db } from '#/api/db/db';
@@ -14,26 +16,29 @@ export const createCustomFieldsDbQuery = async ({
   const userId = context.user.id;
 
   return db.transaction(async (tx) => {
-    const matchingExistingCustomFields = await Promise.all(
-      records.map(async ({ name, type }) => {
-        const matchingRecord = await tx.query.customFields.findFirst({
-          where: {
-            name,
-            type,
-            userId,
-          },
-        });
-
-        return matchingRecord;
-      }),
-    );
+    const matchingExistingCustomFields = await tx
+      .select()
+      .from(customFieldsTable)
+      .where(
+        and(
+          eq(customFieldsTable.userId, userId),
+          or(
+            ...records.map(({ name, type }) => {
+              return and(
+                eq(customFieldsTable.name, name),
+                eq(customFieldsTable.type, type),
+              );
+            }),
+          ),
+        ),
+      );
 
     for (const customField of matchingExistingCustomFields) {
       if (customField) {
         const typeLabel = customFieldTypeLabelsMap[customField.type];
 
-        throw new Error(
-          `Custom field "${customField.name} (${typeLabel})" already exists.`,
+        console.warn(
+          `Custom field "${customField.name} (${typeLabel})" already exists. Returning existing record.`,
         );
       }
     }
@@ -48,6 +53,6 @@ export const createCustomFieldsDbQuery = async ({
       .onConflictDoNothing()
       .returning();
 
-    return newRecords;
+    return [...matchingExistingCustomFields, ...newRecords];
   });
 };

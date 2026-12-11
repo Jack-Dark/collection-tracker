@@ -1,3 +1,5 @@
+import type { PropsWithChildren } from 'react';
+
 import { useForm, useSelector } from '@tanstack/react-form';
 import { useMemo } from 'react';
 
@@ -24,13 +26,17 @@ import { useValidationFormOptions } from '#/hooks/use-validation-form-options';
 import { customFieldTypeLabelsMap } from '../../../../CollectionsListCustomFieldsCell.constants';
 import { customFieldTypeItems } from '../../../RenderCustomField/RenderCustomField.constants';
 
-export const AddOrEditCustomFieldDialog = (props: {
+type AddOrEditCustomFieldDialogPropsDef = PropsWithChildren<{
   onCancel?: () => void | Promise<void>;
   onHideDialog: HideDialog;
   onSubmit: (value: CustomFieldWithIdSchemaDef) => void | Promise<void>;
   value: CustomFieldFormSchemaDef;
-}) => {
-  const { onCancel, onHideDialog, onSubmit, value } = props;
+}>;
+
+export const AddOrEditCustomFieldDialog = (
+  props: AddOrEditCustomFieldDialogPropsDef,
+) => {
+  const { children, onCancel, onHideDialog, onSubmit, value } = props;
 
   const onSuccess = async ([record]: CustomFieldWithIdSchemaDef[]) => {
     await onSubmit(record);
@@ -43,6 +49,11 @@ export const AddOrEditCustomFieldDialog = (props: {
   });
   const { onUpdateCustomFields } = useUpdateCustomFields({
     onSuccess,
+  });
+
+  const { data: customFieldsInDb = [] } = useGetCustomFields({
+    placeholderData: [],
+    requestArgs: {},
   });
 
   const invalidateGetCustomFields = useInvalidateGetCustomFields();
@@ -70,21 +81,18 @@ export const AddOrEditCustomFieldDialog = (props: {
     },
   });
 
-  const values = useSelector(form.atom, ({ values }) => {
+  const isNewRecord = typeof value.id === 'string';
+
+  const formValues = useSelector(form.atom, ({ values }) => {
     return values;
   });
 
-  const isNewRecord = values.id === 'string';
-
-  const { data: customFieldsInDb = [] } = useGetCustomFields({
-    placeholderData: [],
-    requestArgs: {},
-  });
+  const autoFocusName = !formValues.name;
 
   const customFieldDataTypeItems = useMemo(() => {
     const customFieldsInDbWithSameName = customFieldsInDb.filter(
       ({ id, name }) => {
-        return values.name === name && values.id !== id;
+        return formValues.name === name && formValues.id !== id;
       },
     );
 
@@ -107,7 +115,7 @@ export const AddOrEditCustomFieldDialog = (props: {
     );
 
     return typeItemsWithDisabledStates;
-  }, [values.name, values.type]);
+  }, [formValues.name, formValues.type]);
 
   const { isSubmitting } = useSelector(form.atom, ({ isSubmitting }) => {
     return { isSubmitting };
@@ -137,70 +145,58 @@ export const AddOrEditCustomFieldDialog = (props: {
       Header={`${isNewRecord ? 'Create' : 'Edit'} Custom Field`}
       onClose={handleOnCancel}
     >
-      <form
-        className="grid gap-5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          form.handleSubmit();
-        }}
-      >
-        <div className="grid gap-4">
-          <form.Field name="name">
-            {(nameField) => {
-              return (
-                <InputField
-                  error={nameField.errors}
-                  Label="Field Name"
-                  name={nameField.name}
-                  onValueChange={(value) => {
-                    nameField.handleChange(value);
-                  }}
-                  placeholder="Input column name..."
-                  value={nameField.value}
-                />
-              );
-            }}
-          </form.Field>
+      <div className="grid gap-4">
+        <form.Field name="name">
+          {(nameField) => {
+            return (
+              <InputField
+                autoFocus={autoFocusName}
+                error={nameField.errors}
+                Label="Field Name"
+                name={nameField.name}
+                onValueChange={(value) => {
+                  nameField.handleChange(value);
+                }}
+                placeholder="Input column name..."
+                value={nameField.value}
+              />
+            );
+          }}
+        </form.Field>
 
-          <form.Field name="type">
-            {(typeField) => {
-              const formattedValue:
-                (typeof customFieldDataTypeItems)[number] | null =
-                typeField.value
-                  ? {
-                      disabled: false,
-                      id: typeField.value,
-                      label: customFieldTypeLabelsMap[typeField.value],
-                    }
-                  : null;
+        <form.Field name="type">
+          {(typeField) => {
+            const formattedValue:
+              (typeof customFieldDataTypeItems)[number] | null = typeField.value
+              ? {
+                  disabled: false,
+                  id: typeField.value,
+                  label: customFieldTypeLabelsMap[typeField.value],
+                }
+              : null;
 
-              return (
-                <SelectField
-                  autoFocus={!typeField.value}
-                  error={typeField.errors}
-                  items={customFieldDataTypeItems}
-                  Label="Input Type"
-                  name={typeField.name}
-                  onValueChange={(value) => {
-                    const type = value?.id;
-                    if (type) {
-                      typeField.handleChange(type);
-                    }
-                  }}
-                  placeholder="Select data type..."
-                  value={formattedValue}
-                />
-              );
-            }}
-          </form.Field>
+            return (
+              <SelectField
+                autoFocus={!autoFocusName}
+                error={typeField.errors}
+                items={customFieldDataTypeItems}
+                Label="Input Type"
+                name={typeField.name}
+                onValueChange={(value) => {
+                  const type = value?.id;
+                  if (type) {
+                    typeField.handleChange(type);
+                  }
+                }}
+                placeholder="Select data type..."
+                value={formattedValue}
+              />
+            );
+          }}
+        </form.Field>
 
-          <p className="max-w-100 text-theme-t2 text-sm text-center">
-            Note: This will {isNewRecord ? 'create the' : 'update your'} custom
-            field, even if changes to your collection are dismissed.
-          </p>
-        </div>
-      </form>
+        {children}
+      </div>
     </Dialog>
   );
 };

@@ -90,7 +90,16 @@ export const CollectionsListCustomFieldsEditableCell = (props: {
                     field.handleChange(cleanedRecords);
                   }}
                   value={customFieldToAddOrEdit}
-                />
+                >
+                  <p className="max-w-100 text-theme-t2 text-sm text-center">
+                    Note: This will{' '}
+                    {typeof customFieldToAddOrEdit?.id === 'string'
+                      ? 'create the'
+                      : 'update your'}{' '}
+                    custom field, even if changes to your collection are
+                    dismissed.
+                  </p>
+                </AddOrEditCustomFieldDialog>
               )
             );
           }}
