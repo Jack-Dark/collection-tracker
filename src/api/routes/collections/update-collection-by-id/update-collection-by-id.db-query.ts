@@ -1,22 +1,14 @@
-import { and, eq, inArray, or } from 'drizzle-orm';
-import z from 'zod';
-
 import type { InsertLinkCollectionsToCustomFieldsRecordDef } from '#/api/db/db-tables-schema.types';
 import type { DbQueryArgsDef } from '#/auth/auth.types';
 
 import { db } from '#/api/db/db';
-import {
-  collectionsTable,
-  collectionsToCustomFieldsTable,
-} from '#/api/db/db-tables-schema';
+import { collectionsTable } from '#/api/db/db-tables-schema';
 
 import type { InsertCollectionRecordDef } from '../base-collection.schema';
 import type { OnUpdateCollectionsArgsDef } from './update-collection-by-id.types';
 
-import {
-  buildConflictUpdateSetColumns,
-  getDifferenceBetweenArrays,
-} from '../../../helpers';
+import { buildConflictUpdateSetColumns } from '../../../helpers';
+import { handleUpdateCollectionsToCustomFieldsLinks } from '../update-collections-to-custom-fields-links/update-collections-to-custom-fields-links.db-query';
 
 export const updateCollectionByIdDbQuery = async ({
   context,
@@ -77,10 +69,6 @@ export const updateCollectionByIdDbQuery = async ({
       },
     );
 
-  const collectionIds = collections.map(({ id }) => {
-    return id;
-  });
-
   await db.transaction(async (tx) => {
     // ? Upsert collection item records
     await tx
@@ -94,68 +82,10 @@ export const updateCollectionByIdDbQuery = async ({
         }),
       });
 
-    const existingJoinRecordsForCollectionItems = await tx
-      .selectDistinctOn(
-        [
-          collectionsToCustomFieldsTable.collectionId,
-          collectionsToCustomFieldsTable.customFieldId,
-        ],
-        {
-          collectionId: collectionsToCustomFieldsTable.collectionId,
-          customFieldId: collectionsToCustomFieldsTable.customFieldId,
-        },
-      )
-      .from(collectionsToCustomFieldsTable)
-      .where(
-        inArray(collectionsToCustomFieldsTable.collectionId, collectionIds),
-      );
-
-    // ? Upsert collection item to custom field value records
-    if (collectionsToCustomFieldsRecords.length) {
-      await tx
-        .insert(collectionsToCustomFieldsTable)
-        .values(collectionsToCustomFieldsRecords)
-        .onConflictDoUpdate({
-          set: buildConflictUpdateSetColumns(collectionsToCustomFieldsTable, {
-            order: true,
-          }),
-          target: [
-            collectionsToCustomFieldsTable.collectionId,
-            collectionsToCustomFieldsTable.customFieldId,
-          ],
-        });
-    }
-
-    const formattedLatestJoinRecordsForCollectionItems =
-      collectionsToCustomFieldsRecords.map(
-        ({ collectionId, customFieldId }) => {
-          return {
-            collectionId,
-            customFieldId,
-          };
-        },
-      );
-
-    const recordsToDelete = getDifferenceBetweenArrays(
-      existingJoinRecordsForCollectionItems,
-      formattedLatestJoinRecordsForCollectionItems,
-      z.object({
-        collectionId: z.number().min(1),
-        customFieldId: z.number().min(1),
-      }),
-    );
-
-    if (recordsToDelete.length) {
-      await tx.delete(collectionsToCustomFieldsTable).where(
-        or(
-          ...recordsToDelete.map(({ collectionId, customFieldId }) => {
-            return and(
-              eq(collectionsToCustomFieldsTable.collectionId, collectionId),
-              eq(collectionsToCustomFieldsTable.customFieldId, customFieldId),
-            );
-          }),
-        ),
-      );
-    }
+    await handleUpdateCollectionsToCustomFieldsLinks({
+      records: collectionsToCustomFieldsRecords,
+      userId,
+      tx,
+    });
   });
 };

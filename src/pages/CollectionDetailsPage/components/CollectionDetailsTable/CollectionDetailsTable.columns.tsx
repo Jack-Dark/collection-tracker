@@ -36,6 +36,8 @@ export const getCollectionItemsTableColumns = (
     return order;
   });
 
+  const lastCustomFieldIndex = customFields.length - 1;
+
   return columnHelper.columns([
     columnHelper.accessor('name', {
       cell: ({ row }) => {
@@ -65,7 +67,9 @@ export const getCollectionItemsTableColumns = (
       id: 'images',
       size: 250,
     }),
-    ...sortedCustomFields.map((customField) => {
+    ...sortedCustomFields.map((customField, index) => {
+      const isLastCustomFieldColumn = lastCustomFieldIndex === index;
+
       const minSize =
         customField.type === 'boolean'
           ? 100
@@ -73,8 +77,19 @@ export const getCollectionItemsTableColumns = (
             ? 100
             : 250;
 
+      const numCharacters = customField.name.length;
+      const pxPerCharacter = 9;
+      const pxPerGap = 8;
+      const pxPerIcon = 26 + pxPerGap;
       const suggestedSize =
-        customField.name.length * 13 + (isBulkUpdateEnabled ? 26 : 0);
+        // ? heading text
+        numCharacters * pxPerCharacter +
+        // ? bulk update icon
+        (isBulkUpdateEnabled ? pxPerIcon : 0) +
+        // ? add/edit icon
+        (isLastCustomFieldColumn ? pxPerIcon : 0) +
+        // ? drag and drop icon
+        pxPerIcon;
 
       return columnHelper.accessor('customFieldValues', {
         cell: ({ row }) => {
@@ -89,7 +104,12 @@ export const getCollectionItemsTableColumns = (
         },
         header: () => {
           return (
-            <BulkUpdateColumnHeader customField={customField} form={form} />
+            <BulkUpdateColumnHeader
+              currentCustomFields={sortedCustomFields}
+              customField={customField}
+              form={form}
+              isLastCustomFieldColumn={isLastCustomFieldColumn}
+            />
           );
         },
         id: getCustomFieldTableColumnId(customField.id),

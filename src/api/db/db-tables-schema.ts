@@ -189,7 +189,7 @@ export const collectionsToCustomFieldsTable = snakeCase.table(
         },
         { onDelete: 'cascade' },
       ),
-    order: integer().notNull().default(0),
+    order: integer().notNull(),
     userId: text()
       .notNull()
       .references(

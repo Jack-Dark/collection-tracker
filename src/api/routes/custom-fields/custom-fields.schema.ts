@@ -2,6 +2,11 @@ import z from 'zod';
 
 import type { CustomFieldTypeDef } from '#/api/db/db-tables-schema.types';
 
+import {
+  existingRecordIdSchema,
+  newOrExistingIdSchema,
+} from '#/api/global-schema';
+
 import type { OrderedCustomFieldForCollectionDef } from '../collections/get-paginated-collections/get-paginated-collections.types';
 
 export const customFieldTypeSchema = z.union([
@@ -16,22 +21,17 @@ export const baseCustomFieldSchema = z.object({
 });
 
 export const customFieldWithIdSchema = baseCustomFieldSchema.extend({
-  id: z.number().min(1),
+  id: existingRecordIdSchema,
 });
 
-const customFieldSortOrderSchema = z.number().min(0);
+export const customFieldWithCollectionOrderSchema =
+  baseCustomFieldSchema.extend({
+    id: existingRecordIdSchema,
+    order: z.number().min(0),
+  }) satisfies z.ZodType<
+    Omit<OrderedCustomFieldForCollectionDef<number>, 'order'>
+  >;
 
-export const createCustomFieldFormSchema = baseCustomFieldSchema.extend({
-  id: z.string().min(1),
-  order: customFieldSortOrderSchema,
-}) satisfies z.ZodType<OrderedCustomFieldForCollectionDef<string | number>>;
-
-export const updateCustomFieldFormSchema = baseCustomFieldSchema.extend({
-  id: z.number().min(1),
-  order: customFieldSortOrderSchema,
-}) satisfies z.ZodType<OrderedCustomFieldForCollectionDef<number>>;
-
-export const customFieldFormSchema = z.union([
-  createCustomFieldFormSchema,
-  updateCustomFieldFormSchema,
-]);
+export const addOrEditCustomFieldFormSchema = baseCustomFieldSchema.extend({
+  id: newOrExistingIdSchema,
+});

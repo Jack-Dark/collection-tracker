@@ -166,6 +166,7 @@ export const Table = <
     handleOnColumnOrderChange,
     table,
   });
+
   const isShiftHeld = useKeyHold('Shift');
 
   const [lastSelectedRowId, setLastSelectedRowId] = useState<

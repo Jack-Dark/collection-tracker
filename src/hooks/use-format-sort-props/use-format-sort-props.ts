@@ -97,7 +97,7 @@ export const useFormatSortProps = <
         return [...acc, formattedItem];
       }
     }, initialItems);
-  }, [...items]);
+  }, [items]);
 
   const { direction, field } = searchQueries.sort;
   const defaultValue = formattedItems.find((item) => {

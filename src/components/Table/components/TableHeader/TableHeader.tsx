@@ -47,6 +47,8 @@ export const TableHeader = <TData extends RowData>(
 
   const renderSettings = settings && index === numHeaders - 1;
 
+  const showReorderIcon = isReorderable && !disableColumnSort;
+
   return (
     <th
       className={twJoin(
@@ -60,21 +62,12 @@ export const TableHeader = <TData extends RowData>(
       ref={ref}
       style={{ width: `${header.column.getSize()}px` }}
     >
-      <div className="flex items-center gap-2">
-        {isReorderable && !disableColumnSort && (
-          <Button
-            aria-label="Reorder column"
-            className={twMerge(
-              'rounded-sm p-0 text-base',
-              isDragging ? 'cursor-grabbing' : 'cursor-grab',
-            )}
-            icon={<DragIndicatorIcon fontSize="inherit" />}
-            ref={handleRef}
-            size="custom"
-            variant="mono"
-          />
+      <div
+        className={twJoin(
+          'grid items-center gap-2',
+          showSelectionCheckbox && 'grid-cols-[auto_1fr]',
         )}
-
+      >
         {showSelectionCheckbox && (
           <CheckboxField
             aria-label={checked ? 'Unselect all rows' : 'Select all rows'}
@@ -87,8 +80,28 @@ export const TableHeader = <TData extends RowData>(
             }}
           />
         )}
+        <div
+          className={twJoin(
+            'grid items-center gap-2',
+            showReorderIcon && 'grid-cols-[auto_1fr]',
+          )}
+        >
+          {showReorderIcon && (
+            <Button
+              aria-label="Reorder column"
+              className={twMerge(
+                'rounded-sm p-0 text-base',
+                isDragging ? 'cursor-grabbing' : 'cursor-grab',
+              )}
+              icon={<DragIndicatorIcon fontSize="inherit" />}
+              ref={handleRef}
+              size="custom"
+              variant="mono"
+            />
+          )}
 
-        {headerContent}
+          {headerContent}
+        </div>
       </div>
 
       {renderSettings && <TableSettingsMenu {...settings} />}

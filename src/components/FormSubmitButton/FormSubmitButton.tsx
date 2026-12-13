@@ -32,7 +32,6 @@ export const FormSubmitButton = <TForm extends AnyReactFormApi>(
               await form.handleSubmit();
             }}
             processing={isSubmitting}
-            type="submit"
           />
         );
       }}

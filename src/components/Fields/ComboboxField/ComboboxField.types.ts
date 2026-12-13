@@ -5,8 +5,10 @@ import type {
 } from '@base-ui/react';
 import type {
   DependencyList,
+  Dispatch,
   HTMLAttributes,
   JSXElementConstructor,
+  SetStateAction,
 } from 'react';
 
 import type { FieldWrapperProps } from '../FieldWrapper/FieldWrapper.types';
@@ -14,8 +16,8 @@ import type { FieldWrapperProps } from '../FieldWrapper/FieldWrapper.types';
 export type TValueRecordDef = {
   [key: string]: any;
   /** DO NOT USE. Added by the system if input can create new items. */
-  creatable?: true;
-  disabled?: true;
+  creatable?: boolean;
+  disabled?: boolean;
 };
 
 export type ComboboxValueDef<
@@ -42,6 +44,7 @@ export type ComboboxFieldPropsDef<
     labelProperty?: keyof TValue;
     onChipSort?: (items: TValue[]) => void;
     onRemoveChip?: (item: TValue, index: number) => void;
+    processing?: boolean;
     RenderChip?: JSXElementConstructor<
       HTMLAttributes<HTMLElement> & { item: TValue }
     >;
@@ -50,6 +53,8 @@ export type ComboboxFieldPropsDef<
         item: TValue;
         multiple: boolean | undefined;
         SelectedIndicator: typeof ComboboxItemIndicator;
+        /** Allows modifying the items defined within the Combobox component. */
+        setDisplayItems: Dispatch<SetStateAction<TValue[]>>;
       }
     >;
     sortItems?: (items: TValue[]) => TValue[];

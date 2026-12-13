@@ -1,11 +1,11 @@
 import z from 'zod';
 
-import { updateCustomFieldFormSchema } from '../../custom-fields/custom-fields.schema';
+import { customFieldWithCollectionOrderSchema } from '../../custom-fields/custom-fields.schema';
 import { baseCollectionSchema } from '../base-collection.schema';
 
 export const createCollectionFormSchema = baseCollectionSchema.extend({
   createdAt: z.undefined().optional(),
-  customFields: z.array(updateCustomFieldFormSchema),
+  customFields: z.array(customFieldWithCollectionOrderSchema),
   id: z.string(),
   updatedAt: z.undefined().optional(),
 });

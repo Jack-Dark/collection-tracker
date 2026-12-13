@@ -23,26 +23,28 @@ export const buildConflictUpdateSetColumns = <
   }, {});
 };
 
-/** Returns all items in `arrayA` which are not in `arrayB`. */
+/** Returns all items in `startingArray` which are not in `endingArray`. `schema` trims complex arrays to only the values to compare against. */
 export const getDifferenceBetweenArrays = <
   TData extends any,
   TSchema extends ZodType<TData>,
 >(
-  arrayA: TData[],
-  arrayB: TData[],
+  startingArray: TData[],
+  endingArray: TData[],
   schema: TSchema,
 ) => {
-  const arrayBAsStrings = arrayB.map((item) => {
-    const { data } = schema.safeParse(item);
+  const endingArrayMap = new Map<string, boolean>();
 
-    return JSON.stringify(data);
+  endingArray.forEach((item) => {
+    const { data } = schema.safeParse(item);
+    const key = JSON.stringify(data);
+
+    endingArrayMap.set(key, true);
   });
-  const stringSetB = new Set(arrayBAsStrings);
 
-  return arrayA.filter((item) => {
+  return startingArray.filter((item) => {
     const { data } = schema.safeParse(item);
-    const arrayAValue = JSON.stringify(data);
+    const key = JSON.stringify(data);
 
-    return !stringSetB.has(arrayAValue);
+    return !endingArrayMap.has(key);
   });
 };

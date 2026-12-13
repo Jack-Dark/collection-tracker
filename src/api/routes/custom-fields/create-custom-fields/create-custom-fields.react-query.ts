@@ -21,7 +21,9 @@ export const useCreateCustomFields = <
 ) => {
   const { onMutate: onCreateCustomFields, ...rest } = useGenericMutateQuery({
     fallbackErrorMessage: 'Unable to create custom field.',
-    mutationFn: createCustomFieldsServerFn,
+    mutationFn: (...args) => {
+      return createCustomFieldsServerFn(...args);
+    },
     mutationKey: [reactMutationKeys.customFields.create],
     ...props,
   });

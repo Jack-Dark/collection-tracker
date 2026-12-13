@@ -1,7 +1,10 @@
-import type { StandardSchemaV1, ValidatorTrigger } from '@tanstack/react-form';
+import type {
+  FormValidationTriggerOption,
+  StandardSchemaV1,
+} from '@tanstack/react-form';
 
 import { formOptions } from '@tanstack/react-form';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 /**
  * Creates form options that will render validation errors after the first submission attempt and update errors on change.
@@ -14,6 +17,7 @@ import { useMemo, useState } from 'react';
  *
  * const form = useForm({
  *   ...validationFormOptions,
+ *   formId: 'YOUR_FORM_UUID',
  *   onSubmit: async ({ value }) => {
  *     // ...
  *   },
@@ -24,22 +28,25 @@ export const useValidationFormOptions = <
 >(props: {
   defaultValues: TData;
   schema: StandardSchemaV1<TData>;
+  validationTriggers?: FormValidationTriggerOption<TData, TData, 'form'>[];
 }) => {
-  const { defaultValues, schema } = props;
-
-  const [validationTriggers, setValidationTriggers] = useState<
-    ValidatorTrigger[]
-  >([]);
+  const {
+    defaultValues,
+    schema,
+    validationTriggers = [
+      {
+        trigger: 'change',
+        when: ({ formApi }) => {
+          // After the first submission attempt, validate every change.
+          return formApi.state.submissionAttempts > 0;
+        },
+      },
+    ],
+  } = props;
 
   const formObject = useMemo(() => {
     return formOptions({
       defaultValues,
-      errorVisibility: ({ state }) => {
-        return !!state.submissionAttempts;
-      },
-      onSubmitInvalid: () => {
-        setValidationTriggers(['change']);
-      },
       validators: [
         {
           run: schema,

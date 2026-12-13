@@ -49,23 +49,27 @@ export const createNewUserExampleRecordsDbQuery = async ({
       ])
       .returning({ id: customFieldsTable.id });
 
-    await tx.insert(collectionsToCustomFieldsTable).values([
-      {
-        userId,
-        collectionId,
-        customFieldId: customFieldTextId,
-      },
-      {
-        userId,
-        collectionId,
-        customFieldId: customFieldNumberId,
-      },
-      {
-        userId,
-        collectionId,
-        customFieldId: customFieldBooleanId,
-      },
-    ]);
+    await tx.insert(collectionsToCustomFieldsTable).values(
+      [
+        {
+          userId,
+          collectionId,
+          customFieldId: customFieldTextId,
+        },
+        {
+          userId,
+          collectionId,
+          customFieldId: customFieldNumberId,
+        },
+        {
+          userId,
+          collectionId,
+          customFieldId: customFieldBooleanId,
+        },
+      ].map((record, index) => {
+        return { ...record, order: index };
+      }),
+    );
 
     const [{ id: collectionItemId }] = await tx
       .insert(collectionItemsTable)
