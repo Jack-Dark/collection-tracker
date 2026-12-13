@@ -8,6 +8,8 @@ import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
 import { v4 as uuidv4 } from 'uuid';
 
+import { LoadingSpinner } from '#/components/FullPageLoadingSpinner/components/LoadingSpinner';
+
 import type {
   ComboboxFieldPropsDef,
   TValueRecordDef,
@@ -104,6 +106,7 @@ export const ComboboxField = <
     onRemoveChip,
     onValueChange,
     placeholder,
+    processing,
     RenderChip = ({ item }) => {
       return <p>{itemToStringLabel(item)}</p>;
     },
@@ -235,7 +238,7 @@ export const ComboboxField = <
     <FieldWrapper
       className={className}
       description={description}
-      disabled={disabled}
+      disabled={disabled || processing}
       error={error}
       hideLabel={hideLabel}
       invalid={invalid}
@@ -247,6 +250,7 @@ export const ComboboxField = <
     >
       <Combobox.Root
         autoHighlight
+        disabled={disabled || processing}
         filter={filter}
         inputValue={query}
         isItemEqualToValue={isItemEqualToValue}
@@ -329,13 +333,22 @@ export const ComboboxField = <
           <Combobox.Value>
             {() => {
               return (
-                <Combobox.Input
-                  aria-label={ariaLabel}
-                  autoFocus={autoFocus}
-                  className="min-w-30 max-w-full p-1.5 border rounded-full border-theme-divider-2 dark:border-theme-divider-3 bg-theme-surface-1 dark:bg-theme-surface-2 dialog:dark:bg-theme-surface-1"
-                  placeholder={placeholder}
-                  value={query}
-                />
+                <div className="relative min-w-30 max-w-full">
+                  {processing && (
+                    <LoadingSpinner className="absolute top-[50%] -translate-y-1/2 right-2 size-5" />
+                  )}
+                  <Combobox.Input
+                    aria-label={ariaLabel}
+                    autoFocus={autoFocus}
+                    className={twMerge(
+                      'w-full p-1.5 border rounded-full border-theme-divider-2 dark:border-theme-divider-3 bg-theme-surface-1 dark:bg-theme-surface-2 dialog:dark:bg-theme-surface-1',
+                      processing && 'pr-8 cursor-not-allowed',
+                    )}
+                    disabled={processing}
+                    placeholder={placeholder}
+                    value={query}
+                  />
+                </div>
               );
             }}
           </Combobox.Value>

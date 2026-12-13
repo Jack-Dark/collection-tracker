@@ -44,6 +44,7 @@ export type ComboboxFieldPropsDef<
     labelProperty?: keyof TValue;
     onChipSort?: (items: TValue[]) => void;
     onRemoveChip?: (item: TValue, index: number) => void;
+    processing?: boolean;
     RenderChip?: JSXElementConstructor<
       HTMLAttributes<HTMLElement> & { item: TValue }
     >;

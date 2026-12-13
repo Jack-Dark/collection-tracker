@@ -77,8 +77,19 @@ export const getCollectionItemsTableColumns = (
             ? 100
             : 250;
 
+      const numCharacters = customField.name.length;
+      const pxPerCharacter = 9;
+      const pxPerGap = 8;
+      const pxPerIcon = 26 + pxPerGap;
       const suggestedSize =
-        customField.name.length * 13 + (isBulkUpdateEnabled ? 26 : 0);
+        // ? heading text
+        numCharacters * pxPerCharacter +
+        // ? bulk update icon
+        (isBulkUpdateEnabled ? pxPerIcon : 0) +
+        // ? add/edit icon
+        (isLastCustomFieldColumn ? pxPerIcon : 0) +
+        // ? drag and drop icon
+        pxPerIcon;
 
       return columnHelper.accessor('customFieldValues', {
         cell: ({ row }) => {
@@ -94,11 +105,8 @@ export const getCollectionItemsTableColumns = (
         header: () => {
           return (
             <BulkUpdateColumnHeader
-              currentCustomFieldIds={sortedCustomFields.map(({ id }) => {
-                return id;
-              })}
+              currentCustomFields={sortedCustomFields}
               customField={customField}
-              customFieldColumnIndex={index}
               form={form}
               isLastCustomFieldColumn={isLastCustomFieldColumn}
             />

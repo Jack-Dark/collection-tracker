@@ -23,7 +23,6 @@ export const CollectionsListCustomFieldsCell = (props: {
         return isEditingRow ? (
           <CollectionsListCustomFieldsEditableCell
             form={form}
-            rowId={rowId}
             rowIndex={rowIndex}
           />
         ) : field.value.length ? (

@@ -3,10 +3,7 @@ import type { PropsWithChildren } from 'react';
 import { useForm, useSelector } from '@tanstack/react-form';
 import { useMemo } from 'react';
 
-import type {
-  CustomFieldFormSchemaDef,
-  CustomFieldWithIdSchemaDef,
-} from '#/api/routes/custom-fields/custom-fields.types';
+import type { CustomFieldFormSchemaDef } from '#/api/routes/custom-fields/custom-fields.types';
 import type { HideDialog } from '#/components/Dialog/hooks/useDialog';
 
 import { useCreateCustomFields } from '#/api/routes/custom-fields/create-custom-fields/create-custom-fields.react-query';
@@ -26,20 +23,24 @@ import { useValidationFormOptions } from '#/hooks/use-validation-form-options';
 import { customFieldTypeLabelsMap } from '../../../../CollectionsListCustomFieldsCell.constants';
 import { customFieldTypeItems } from '../../../RenderCustomField/RenderCustomField.constants';
 
-type AddOrEditCustomFieldDialogPropsDef = PropsWithChildren<{
+type AddOrEditCustomFieldDialogPropsDef<
+  TData extends CustomFieldFormSchemaDef,
+> = PropsWithChildren<{
   onCancel?: () => void | Promise<void>;
   onHideDialog: HideDialog;
-  onSubmit: (value: CustomFieldWithIdSchemaDef) => void | Promise<void>;
-  value: CustomFieldFormSchemaDef;
+  onSubmit: (value: TData, isNewRecord: boolean) => void | Promise<void>;
+  value: TData;
 }>;
 
-export const AddOrEditCustomFieldDialog = (
-  props: AddOrEditCustomFieldDialogPropsDef,
+export const AddOrEditCustomFieldDialog = <
+  TData extends CustomFieldFormSchemaDef,
+>(
+  props: AddOrEditCustomFieldDialogPropsDef<TData>,
 ) => {
   const { children, onCancel, onHideDialog, onSubmit, value } = props;
 
-  const onSuccess = async ([record]: CustomFieldWithIdSchemaDef[]) => {
-    await onSubmit(record);
+  const onSuccess = async ([record]: TData[]) => {
+    await onSubmit(record, isNewRecord);
     await invalidateGetCustomFields();
     onHideDialog();
   };
