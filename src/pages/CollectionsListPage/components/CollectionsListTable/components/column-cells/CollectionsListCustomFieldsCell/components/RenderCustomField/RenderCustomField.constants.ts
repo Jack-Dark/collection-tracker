@@ -1,4 +1,5 @@
 import type { CustomFieldTypeDef } from '#/api/db/db-tables-schema.types';
+
 import { customFieldTypeLabelsMap } from '../../CollectionsListCustomFieldsCell.constants';
 
 export const customFieldTypeItems = [
