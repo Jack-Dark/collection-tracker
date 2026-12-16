@@ -37,7 +37,9 @@ export const TablePagination = (props: {
 
   return (
     <div className="flex gap-2 md:gap-4 items-center justify-between">
-      <p className="text-sm md:text-base">{pagination.totalRecords} results</p>
+      <p className="text-sm md:text-base">
+        {pagination.matchingRecords} results
+      </p>
       <div className="flex gap-2 md:gap-4 items-center">
         {pagination.limit && (
           <SelectField

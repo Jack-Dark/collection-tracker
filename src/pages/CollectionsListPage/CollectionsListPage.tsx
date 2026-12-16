@@ -147,7 +147,7 @@ export const CollectionsListPage: RouteComponent = () => {
 
   return (
     <PageWrapper
-      title={`Collections (${data.pagination.totalRecords})`}
+      title={`Collections (${data.pagination.totalRecords.toLocaleString()})`}
       wideOnMobile
     >
       <CollectionsListTable form={form} />

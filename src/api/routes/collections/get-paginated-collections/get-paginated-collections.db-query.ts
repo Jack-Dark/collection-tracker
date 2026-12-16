@@ -28,15 +28,20 @@ export const getPaginatedCollectionsDbQuery = async ({
         : undefined,
     );
 
-    const totalRecords = await tx.$count(
+    const matchingRecords = await tx.$count(
       collectionsTable,
       matchesUserAndSearch,
+    );
+    const totalRecords = await tx.$count(
+      collectionsTable,
+      eq(collectionsTable.userId, userId),
     );
 
     const pagination = getPaginationMetadataQuery({
       currentPage: page,
       pageSize: limit,
       totalRecords,
+      matchingRecords,
     });
 
     const sortFieldParam = sort?.field;

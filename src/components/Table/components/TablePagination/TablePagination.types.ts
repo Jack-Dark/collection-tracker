@@ -3,10 +3,10 @@ export type TablePaginationPropsDef = {
     onChange: (limit: number) => void | Promise<void>;
     value: number;
   };
+  matchingRecords: number;
   page?: {
     max: number;
     onChange: (limit: number) => void | Promise<void>;
     value: number;
   };
-  totalRecords: number;
 };

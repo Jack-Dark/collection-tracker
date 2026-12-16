@@ -6,6 +6,7 @@ export type PaginationMetadata = {
   currentPage: number;
   hasNextPage: boolean;
   hasPrevPage: boolean;
+  matchingRecords: number;
   pageSize: number;
   totalPages: number;
   totalRecords: number;

@@ -22,6 +22,7 @@ export const useCollectionsListPaginationProps = (props: {
       },
       value: search.limit || 100,
     },
+    matchingRecords: pagination?.matchingRecords || 0,
     page: {
       max: pagination.totalPages,
       onChange: (page: number) => {
@@ -29,7 +30,6 @@ export const useCollectionsListPaginationProps = (props: {
       },
       value: search.page || 1,
     },
-    totalRecords: pagination?.totalRecords || 0,
   };
 
   return paginationProps;

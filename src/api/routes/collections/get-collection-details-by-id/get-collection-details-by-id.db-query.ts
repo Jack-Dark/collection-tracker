@@ -428,10 +428,19 @@ export const getCollectionDetailsByIdDbQuery = async ({
       baseCollectionItemsQueryWhereSql,
     );
 
+    const totalRecords = await tx.$count(
+      collectionItemsTable,
+      and(
+        eq(collectionItemsTable.collectionId, collectionId),
+        eq(collectionItemsTable.userId, userId),
+      ),
+    );
+
     const pagination = getPaginationMetadataQuery({
       currentPage: page,
       pageSize: limit,
-      totalRecords: matchingRecords,
+      totalRecords,
+      matchingRecords,
     });
 
     return {
