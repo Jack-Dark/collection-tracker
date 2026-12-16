@@ -161,6 +161,7 @@ export const CustomFieldValueCombobox = ({
         }
       }}
       placeholder={`Input ${customField.name}...`}
+      processing={isFetching}
       RenderItem={({ item, SelectedIndicator }) => {
         return (
           <div className="flex gap-2 items-center w-full">
