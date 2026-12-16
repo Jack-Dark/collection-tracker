@@ -5,7 +5,6 @@ import type { CreateOrUpdateCollectionItemFormTypeDef } from '../../CollectionDe
 export type GetCollectionItemsTableColumnsPropsDef = {
   customFields: OrderedCustomFieldForCollectionDef[];
   form: CreateOrUpdateCollectionItemFormTypeDef;
-  isBulkUpdateEnabled: boolean;
   onCancel: () => void;
   onEditClick: (...rowIdsToAdd: string[]) => void;
 };

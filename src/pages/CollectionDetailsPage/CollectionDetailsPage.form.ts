@@ -1,5 +1,4 @@
 import { formOptions } from '@tanstack/react-form';
-import { useParams } from '@tanstack/react-router';
 import { createStore } from '@tanstack/react-store';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -10,11 +9,11 @@ import type { CreateOrUpdateCollectionItemFormDataDef } from './CollectionDetail
 
 import { createOrUpdateCollectionItemsFormSchema } from './CollectionDetailsPage.schema';
 import { useEnableAutoPopulateCustomFieldValues } from './components/CollectionDetailsTable/hooks/use-collection-details-settings-props/hooks/use-enable-auto-populate-custom-field-values';
+import { useCollectionDetailsRouteData } from './hooks/use-collection-details-route-data';
 
 export const useCreateNewCollectionItem =
   (): (() => CreateCollectionItemsFormDataSchemaDef) => {
-    const { id } = useParams({ from: '/_protected/collections/$id' });
-    const collectionId = Number(id);
+    const { collectionId } = useCollectionDetailsRouteData();
 
     const { enableAutoPopulateCustomFieldValues } =
       useEnableAutoPopulateCustomFieldValues();

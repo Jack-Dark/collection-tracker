@@ -4,13 +4,9 @@ import type { JSXElementConstructor } from 'react';
 
 export type FieldWrapperProps = Pick<
   FieldRootProps,
-  | 'validationMode'
-  | 'validationDebounceTime'
-  | 'className'
-  | 'invalid'
-  | 'disabled'
-  | 'name'
+  'validationMode' | 'validationDebounceTime' | 'invalid' | 'disabled' | 'name'
 > & {
+  className?: string;
   description?: string;
   error?: string | FieldErrors<ValidationIssue>;
   hideLabel?: boolean;

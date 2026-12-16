@@ -1,7 +1,6 @@
 import type { ColumnOrderState } from '@tanstack/react-table';
 
 import { useForm } from '@tanstack/react-form';
-import { useParams, useSearch } from '@tanstack/react-router';
 import { useSelector } from '@tanstack/react-store';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -17,10 +16,11 @@ import {
   useCollectionDetailsForm,
   useHandleGetCollectionDetailsById,
 } from '../../CollectionDetailsPage';
+import { useCollectionDetailsRouteData } from '../../hooks/use-collection-details-route-data';
 import { useEditingCollectionItemsRowIds } from '../../hooks/use-editing-collection-items-row-ids';
 import { useOnUpdateCollectionItemsQueries } from '../../hooks/use-on-update-collection-items-queries';
 import {
-  getCollectionItemsTableColumns,
+  useGetCollectionItemsTableColumns,
   getCustomFieldTableColumnId,
 } from './CollectionDetailsTable.columns';
 import { CollectionDetailsAboveTableActions } from './components/CollectionDetailsAboveTableActions';
@@ -36,9 +36,7 @@ import { useCollectionDetailsSettingsProps } from './hooks/use-collection-detail
 import { useCollectionDetailsSortProps } from './hooks/use-collection-details-sort-props';
 
 export const CollectionDetailsTable = () => {
-  const { id } = useParams({ from: '/_protected/collections/$id' });
-  const collectionId = Number(id);
-  const search = useSearch({ from: '/_protected/collections/$id' });
+  const { collectionId, searchQueries } = useCollectionDetailsRouteData();
 
   const [invalidateOnUnmount, setInvalidateOnUnmount] =
     useState<boolean>(false);
@@ -66,31 +64,33 @@ export const CollectionDetailsTable = () => {
     ]);
   };
 
-  const {
-    addToEditingRowIds,
-    isBulkUpdateEnabled,
-    isEditing,
-    resetEditingRowIds,
-  } = useEditingCollectionItemsRowIds();
+  const { addToEditingRowIds, isEditing, resetEditingRowIds } =
+    useEditingCollectionItemsRowIds();
 
-  const columns = useMemo(() => {
-    const columns = getCollectionItemsTableColumns({
-      customFields: data.collection?.customFields || [],
-      form,
-      isBulkUpdateEnabled,
-      onCancel,
-      onEditClick: addToEditingRowIds,
-    });
+  const invalidateGetPaginatedCollections =
+    useInvalidateGetPaginatedCollections();
 
-    return columns;
-  }, [data.collection?.customFields, isBulkUpdateEnabled]);
+  const { onUpdateCustomFieldsOrder } = useUpdateCustomFieldsOrder({
+    onSuccess: async () => {
+      await invalidateGetPaginatedCollections();
+      await invalidateGetCollectionDetailsById();
+      setInvalidateOnUnmount(true);
+    },
+  });
+
+  const columns = useGetCollectionItemsTableColumns({
+    customFields: data.collection.customFields,
+    form,
+    onCancel,
+    onEditClick: addToEditingRowIds,
+  });
 
   const { onUpdateCollectionItemsQueries } =
     useOnUpdateCollectionItemsQueries();
 
   const filtersForm = useForm({
     ...collectionItemsFiltersFormOptions,
-    defaultValues: { filters: search.filters },
+    defaultValues: { filters: searchQueries.filters },
     onSubmit: ({ value }) => {
       // ? Only include non-empty filters
       const submissionValues = Object.entries(value.filters).reduce<
@@ -138,47 +138,36 @@ export const CollectionDetailsTable = () => {
     }, []);
   }, [formErrors]);
 
-  const invalidateGetPaginatedCollections =
-    useInvalidateGetPaginatedCollections();
-  const { onUpdateCustomFieldsOrder } = useUpdateCustomFieldsOrder({
-    onSuccess: async () => {
-      await invalidateGetPaginatedCollections();
-      setInvalidateOnUnmount(true);
-    },
-  });
-
   const handleOnColumnOrderChange = async (columnIds: ColumnOrderState) => {
-    // ? falsy value which will be filtered out
-    const falsyValue = -1;
+    const customFieldColumnIdPattern = new RegExp(
+      getCustomFieldTableColumnId('(\\d+)'),
+    );
 
-    const customFieldIds = columnIds
-      .map((colId) => {
-        const customFieldColumnIdPattern = new RegExp(
-          getCustomFieldTableColumnId('(\\d+)'),
-        );
-        const matchArray = colId.match(customFieldColumnIdPattern);
-        const columnIdMatch = matchArray?.[1];
+    const updateCustomFieldOrderArgs =
+      columnIds.reduce<UpdateCustomFieldsOrderRequestArgsDef>(
+        (acc, id, index) => {
+          const matchArray = id.match(customFieldColumnIdPattern);
+          const columnIdMatch = matchArray?.[1];
 
-        if (columnIdMatch) {
-          return Number(columnIdMatch);
-        } else {
-          return falsyValue;
-        }
-      })
-      .filter((value) => {
-        return value !== falsyValue;
-      });
+          if (columnIdMatch) {
+            const customFieldId = Number(columnIdMatch);
 
-    const formattedRecords: UpdateCustomFieldsOrderRequestArgsDef =
-      customFieldIds.map((customFieldId, index) => {
-        return {
-          collectionId,
-          customFieldId,
-          order: index,
-        };
-      });
+            return [
+              ...acc,
+              {
+                collectionId,
+                customFieldId,
+                order: index,
+              },
+            ];
+          } else {
+            return acc;
+          }
+        },
+        [],
+      );
 
-    await onUpdateCustomFieldsOrder(formattedRecords);
+    await onUpdateCustomFieldsOrder(updateCustomFieldOrderArgs);
   };
 
   useEffect(() => {

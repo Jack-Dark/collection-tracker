@@ -2,6 +2,7 @@ import type { PropsWithChildren } from 'react';
 
 import { Field } from '@base-ui/react';
 import { Fragment, useMemo } from 'react';
+import { twMerge } from 'tailwind-merge';
 
 import type { FieldWrapperProps } from './FieldWrapper.types';
 
@@ -42,7 +43,7 @@ export const FieldWrapper = (props: PropsWithChildren<FieldWrapperProps>) => {
   return (
     <Field.Root
       aria-label={hideLabel && isLabelString ? Label : undefined}
-      className={`max-w-full grid gap-1 ${className || ''}`}
+      className={twMerge(`max-w-full grid gap-1`, className)}
       disabled={disabled}
       invalid={invalid}
       name={name}

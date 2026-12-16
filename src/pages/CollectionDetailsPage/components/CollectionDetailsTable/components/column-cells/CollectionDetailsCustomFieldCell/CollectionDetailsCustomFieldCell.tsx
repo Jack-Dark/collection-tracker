@@ -1,5 +1,4 @@
 import CheckIcon from '@mui/icons-material/Check';
-import { Suspense } from 'react';
 
 import type { OrderedCustomFieldForCollectionDef } from '#/api/routes/collections/get-paginated-collections/get-paginated-collections.types';
 import type {
@@ -70,17 +69,15 @@ export const CollectionDetailsCustomFieldCell = (
             )}
 
             {customField.type === 'string' && (
-              <Suspense>
-                <CustomFieldValueCombobox
-                  collectionItemId={collectionItemId}
-                  customField={customField}
-                  enableDeletion
-                  fieldValue={
-                    field.value as CustomFieldValueStringDef | undefined
-                  }
-                  handleChange={field.handleChange}
-                />
-              </Suspense>
+              <CustomFieldValueCombobox
+                collectionItemId={collectionItemId}
+                customField={customField}
+                enableDeletion
+                fieldValue={
+                  field.value as CustomFieldValueStringDef | undefined
+                }
+                handleChange={field.handleChange}
+              />
             )}
           </>
         ) : (

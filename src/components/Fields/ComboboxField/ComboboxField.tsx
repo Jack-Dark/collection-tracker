@@ -145,7 +145,6 @@ export const ComboboxField = <
           // ? filter out any previously creatable items
           return !creatable;
         });
-        const creatableIndex = -1;
 
         const trimmedQuery = query.trim();
         const normalizedQuery = getNormalizedValue(query);
@@ -180,10 +179,10 @@ export const ComboboxField = <
                 query,
               })
             ) {
-              newDisplayItems.splice(creatableIndex, 0, creatableItem);
+              newDisplayItems.push(creatableItem);
             }
           } else {
-            newDisplayItems.splice(creatableIndex, 0, creatableItem);
+            newDisplayItems.push(creatableItem);
           }
         }
 
@@ -236,7 +235,7 @@ export const ComboboxField = <
 
   return (
     <FieldWrapper
-      className={className}
+      className={twMerge('gap-2', className)}
       description={description}
       disabled={disabled || processing}
       error={error}
@@ -248,6 +247,59 @@ export const ComboboxField = <
       validationDebounceTime={validationDebounceTime}
       validationMode={validationMode}
     >
+      <Combobox.Root value={value}>
+        {/* Separate combobox root for chips to ensure clicking on chips closes */}
+
+        {Array.isArray(value) && !!value.length && (
+          <DragDropProvider
+            onDragEnd={(event) => {
+              const { canceled, operation } = event;
+
+              if (canceled) {
+                return;
+              }
+
+              const { source } = operation;
+
+              if (isSortable(source)) {
+                const { index, initialIndex } = source;
+
+                if (initialIndex !== index) {
+                  const newItems = [...value];
+                  const [removed] = newItems.splice(initialIndex, 1);
+                  newItems.splice(index, 0, removed);
+
+                  onChipSort?.(newItems);
+                }
+              }
+            }}
+          >
+            <Combobox.Chips
+              aria-label={value.length > 0 ? 'Selected labels' : undefined}
+              className="flex items-center gap-2 flex-wrap"
+            >
+              {value.map((item, index) => {
+                const label = itemToStringLabel(item);
+                const id = itemToStringValue(item);
+
+                return (
+                  <SortableChip
+                    enableChipSort={enableChipSort}
+                    id={id}
+                    index={index}
+                    item={item}
+                    key={id}
+                    label={label}
+                    onRemoveChip={onRemoveChip}
+                    RenderChip={RenderChip}
+                  />
+                );
+              })}
+            </Combobox.Chips>
+          </DragDropProvider>
+        )}
+      </Combobox.Root>
+
       <Combobox.Root
         autoHighlight
         disabled={disabled || processing}
@@ -280,79 +332,28 @@ export const ComboboxField = <
         }}
         value={value}
       >
-        <div className="max-w-full grid gap-2">
-          {Array.isArray(value) && !!value.length && (
-            <DragDropProvider
-              onDragEnd={(event) => {
-                const { canceled, operation } = event;
-
-                if (canceled) {
-                  return;
-                }
-
-                const { source } = operation;
-
-                if (isSortable(source)) {
-                  const { index, initialIndex } = source;
-
-                  if (initialIndex !== index) {
-                    const newItems = [...value];
-                    const [removed] = newItems.splice(initialIndex, 1);
-                    newItems.splice(index, 0, removed);
-
-                    onChipSort?.(newItems);
-                  }
-                }
-              }}
-            >
-              <Combobox.Chips
-                aria-label={value.length > 0 ? 'Selected labels' : undefined}
-                className="flex items-center gap-2 flex-wrap"
-              >
-                {value.map((item, index) => {
-                  const label = itemToStringLabel(item);
-                  const id = itemToStringValue(item);
-
-                  return (
-                    <SortableChip
-                      enableChipSort={enableChipSort}
-                      id={id}
-                      index={index}
-                      item={item}
-                      key={id}
-                      label={label}
-                      onRemoveChip={onRemoveChip}
-                      RenderChip={RenderChip}
-                    />
-                  );
-                })}
-              </Combobox.Chips>
-            </DragDropProvider>
-          )}
-
-          <Combobox.Value>
-            {() => {
-              return (
-                <div className="relative min-w-30 max-w-full">
-                  {processing && (
-                    <LoadingSpinner className="absolute top-[50%] -translate-y-1/2 right-2 size-5" />
+        <Combobox.Value>
+          {() => {
+            return (
+              <div className="relative min-w-30 max-w-full">
+                {processing && (
+                  <LoadingSpinner className="absolute top-[50%] -translate-y-1/2 right-2 size-5" />
+                )}
+                <Combobox.Input
+                  aria-label={ariaLabel}
+                  autoFocus={autoFocus}
+                  className={twMerge(
+                    'w-full p-1.5 border rounded-full border-theme-divider-2 dark:border-theme-divider-3 bg-theme-surface-1 dark:bg-theme-surface-2 dialog:dark:bg-theme-surface-1',
+                    processing && 'pr-8 cursor-not-allowed',
                   )}
-                  <Combobox.Input
-                    aria-label={ariaLabel}
-                    autoFocus={autoFocus}
-                    className={twMerge(
-                      'w-full p-1.5 border rounded-full border-theme-divider-2 dark:border-theme-divider-3 bg-theme-surface-1 dark:bg-theme-surface-2 dialog:dark:bg-theme-surface-1',
-                      processing && 'pr-8 cursor-not-allowed',
-                    )}
-                    disabled={processing}
-                    placeholder={placeholder}
-                    value={query}
-                  />
-                </div>
-              );
-            }}
-          </Combobox.Value>
-        </div>
+                  disabled={processing}
+                  placeholder={placeholder}
+                  value={query}
+                />
+              </div>
+            );
+          }}
+        </Combobox.Value>
 
         <Combobox.Portal>
           <Combobox.Positioner
