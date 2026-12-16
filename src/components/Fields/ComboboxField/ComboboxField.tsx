@@ -236,7 +236,7 @@ export const ComboboxField = <
 
   return (
     <FieldWrapper
-      className={className}
+      className={twMerge('gap-2', className)}
       description={description}
       disabled={disabled || processing}
       error={error}
@@ -250,56 +250,55 @@ export const ComboboxField = <
     >
       <Combobox.Root value={value}>
         {/* Separate combobox root for chips to ensure clicking on chips closes */}
-        <div className="max-w-full grid gap-2">
-          {Array.isArray(value) && !!value.length && (
-            <DragDropProvider
-              onDragEnd={(event) => {
-                const { canceled, operation } = event;
 
-                if (canceled) {
-                  return;
+        {Array.isArray(value) && !!value.length && (
+          <DragDropProvider
+            onDragEnd={(event) => {
+              const { canceled, operation } = event;
+
+              if (canceled) {
+                return;
+              }
+
+              const { source } = operation;
+
+              if (isSortable(source)) {
+                const { index, initialIndex } = source;
+
+                if (initialIndex !== index) {
+                  const newItems = [...value];
+                  const [removed] = newItems.splice(initialIndex, 1);
+                  newItems.splice(index, 0, removed);
+
+                  onChipSort?.(newItems);
                 }
-
-                const { source } = operation;
-
-                if (isSortable(source)) {
-                  const { index, initialIndex } = source;
-
-                  if (initialIndex !== index) {
-                    const newItems = [...value];
-                    const [removed] = newItems.splice(initialIndex, 1);
-                    newItems.splice(index, 0, removed);
-
-                    onChipSort?.(newItems);
-                  }
-                }
-              }}
+              }
+            }}
+          >
+            <Combobox.Chips
+              aria-label={value.length > 0 ? 'Selected labels' : undefined}
+              className="flex items-center gap-2 flex-wrap"
             >
-              <Combobox.Chips
-                aria-label={value.length > 0 ? 'Selected labels' : undefined}
-                className="flex items-center gap-2 flex-wrap"
-              >
-                {value.map((item, index) => {
-                  const label = itemToStringLabel(item);
-                  const id = itemToStringValue(item);
+              {value.map((item, index) => {
+                const label = itemToStringLabel(item);
+                const id = itemToStringValue(item);
 
-                  return (
-                    <SortableChip
-                      enableChipSort={enableChipSort}
-                      id={id}
-                      index={index}
-                      item={item}
-                      key={id}
-                      label={label}
-                      onRemoveChip={onRemoveChip}
-                      RenderChip={RenderChip}
-                    />
-                  );
-                })}
-              </Combobox.Chips>
-            </DragDropProvider>
-          )}
-        </div>
+                return (
+                  <SortableChip
+                    enableChipSort={enableChipSort}
+                    id={id}
+                    index={index}
+                    item={item}
+                    key={id}
+                    label={label}
+                    onRemoveChip={onRemoveChip}
+                    RenderChip={RenderChip}
+                  />
+                );
+              })}
+            </Combobox.Chips>
+          </DragDropProvider>
+        )}
       </Combobox.Root>
 
       <Combobox.Root
