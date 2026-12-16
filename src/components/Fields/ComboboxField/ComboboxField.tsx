@@ -248,38 +248,8 @@ export const ComboboxField = <
       validationDebounceTime={validationDebounceTime}
       validationMode={validationMode}
     >
-      <Combobox.Root
-        autoHighlight
-        disabled={disabled || processing}
-        filter={filter}
-        inputValue={query}
-        isItemEqualToValue={isItemEqualToValue}
-        items={displayItems}
-        itemToStringLabel={itemToStringLabel}
-        itemToStringValue={itemToStringValue}
-        multiple={multiple}
-        onInputValueChange={(query) => {
-          setQuery(query);
-
-          debouncedOnInputValueChanged(query);
-        }}
-        onValueChange={(value, eventDetails) => {
-          if (Array.isArray(value)) {
-            value.forEach((item) => {
-              delete item.creatable;
-            });
-          } else {
-            // @ts-expect-error
-            const valueLabel = itemToStringLabel(value);
-
-            setQuery(valueLabel);
-
-            delete value?.creatable;
-          }
-          onValueChange?.(value, eventDetails);
-        }}
-        value={value}
-      >
+      <Combobox.Root value={value}>
+        {/* Separate combobox root for chips to ensure clicking on chips closes */}
         <div className="max-w-full grid gap-2">
           {Array.isArray(value) && !!value.length && (
             <DragDropProvider
@@ -329,30 +299,63 @@ export const ComboboxField = <
               </Combobox.Chips>
             </DragDropProvider>
           )}
-
-          <Combobox.Value>
-            {() => {
-              return (
-                <div className="relative min-w-30 max-w-full">
-                  {processing && (
-                    <LoadingSpinner className="absolute top-[50%] -translate-y-1/2 right-2 size-5" />
-                  )}
-                  <Combobox.Input
-                    aria-label={ariaLabel}
-                    autoFocus={autoFocus}
-                    className={twMerge(
-                      'w-full p-1.5 border rounded-full border-theme-divider-2 dark:border-theme-divider-3 bg-theme-surface-1 dark:bg-theme-surface-2 dialog:dark:bg-theme-surface-1',
-                      processing && 'pr-8 cursor-not-allowed',
-                    )}
-                    disabled={processing}
-                    placeholder={placeholder}
-                    value={query}
-                  />
-                </div>
-              );
-            }}
-          </Combobox.Value>
         </div>
+      </Combobox.Root>
+
+      <Combobox.Root
+        autoHighlight
+        disabled={disabled || processing}
+        filter={filter}
+        inputValue={query}
+        isItemEqualToValue={isItemEqualToValue}
+        items={displayItems}
+        itemToStringLabel={itemToStringLabel}
+        itemToStringValue={itemToStringValue}
+        multiple={multiple}
+        onInputValueChange={(query) => {
+          setQuery(query);
+
+          debouncedOnInputValueChanged(query);
+        }}
+        onValueChange={(value, eventDetails) => {
+          if (Array.isArray(value)) {
+            value.forEach((item) => {
+              delete item.creatable;
+            });
+          } else {
+            // @ts-expect-error
+            const valueLabel = itemToStringLabel(value);
+
+            setQuery(valueLabel);
+
+            delete value?.creatable;
+          }
+          onValueChange?.(value, eventDetails);
+        }}
+        value={value}
+      >
+        <Combobox.Value>
+          {() => {
+            return (
+              <div className="relative min-w-30 max-w-full">
+                {processing && (
+                  <LoadingSpinner className="absolute top-[50%] -translate-y-1/2 right-2 size-5" />
+                )}
+                <Combobox.Input
+                  aria-label={ariaLabel}
+                  autoFocus={autoFocus}
+                  className={twMerge(
+                    'w-full p-1.5 border rounded-full border-theme-divider-2 dark:border-theme-divider-3 bg-theme-surface-1 dark:bg-theme-surface-2 dialog:dark:bg-theme-surface-1',
+                    processing && 'pr-8 cursor-not-allowed',
+                  )}
+                  disabled={processing}
+                  placeholder={placeholder}
+                  value={query}
+                />
+              </div>
+            );
+          }}
+        </Combobox.Value>
 
         <Combobox.Portal>
           <Combobox.Positioner
