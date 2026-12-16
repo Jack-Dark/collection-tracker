@@ -45,6 +45,7 @@ const tableHeadRowClasses = twMerge(
 );
 const tableBodyRowClasses = twMerge(
   tableBaseRowClasses,
+  'h-[1px]' /* Ensure table rows do not stretch to fill table height */,
   'hover:bg-primary-100 dark:hover:bg-primary-950 not-last:*:border-b',
   'odd:bg-theme-surface-2',
   'data-[status="error"]:light:bg-red-100 data-[status="error"]:dark:bg-red-950 data-[status="error"]:light:hover:bg-red-200 data-[status="error"]:dark:hover:bg-red-900',
