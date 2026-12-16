@@ -1,8 +1,7 @@
-import { useParams } from '@tanstack/react-router';
-
 import { useDeleteCollectionItemsByIds } from '#/api/routes/collection-items/delete-collection-items-by-ids/delete-collection-items-by-ids.react-query';
 import { useInvalidateGetCollectionDetailsById } from '#/api/routes/collections/get-collection-details-by-id/get-collection-details-by-id.react-query';
 import { TableCellActionsMenu } from '#/components/TableCellActionsMenu';
+import { useCollectionDetailsRouteData } from '#/pages/CollectionDetailsPage/hooks/use-collection-details-route-data';
 import { useEditingCollectionItemsRowIds } from '#/pages/CollectionDetailsPage/hooks/use-editing-collection-items-row-ids';
 
 import type { CollectionDetailsActionsCellPropsDef } from './CollectionDetailsActionsCell.types';
@@ -15,8 +14,7 @@ export const CollectionDetailsActionsCell = (
   const invalidateGetCollectionDetailsById =
     useInvalidateGetCollectionDetailsById();
 
-  const { id } = useParams({ from: '/_protected/collections/$id' });
-  const collectionId = Number(id);
+  const { collectionId } = useCollectionDetailsRouteData();
 
   const { isPending: isDeletePending, onDeleteCollectionItemsByIds } =
     useDeleteCollectionItemsByIds({

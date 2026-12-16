@@ -7,7 +7,7 @@ import {
   useAppHotkeys,
   useFormatForDisplay,
 } from '@tanstack/react-hotkeys';
-import { Link, useParams } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { useSelector } from '@tanstack/react-store';
 import { useRef } from 'react';
 
@@ -22,6 +22,7 @@ import { Popover } from '#/components/Popover';
 import { hotkeys } from '#/constants/app-hotkeys';
 import { pluralize } from '#/helpers/pluralize';
 import { verifyEmailMessage } from '#/layout';
+import { useCollectionDetailsRouteData } from '#/pages/CollectionDetailsPage/hooks/use-collection-details-route-data';
 import { useAuth } from '#/providers/AuthProvider';
 
 import { useEditingCollectionItemsRowIds } from '../../../../hooks/use-editing-collection-items-row-ids';
@@ -40,8 +41,7 @@ export const CollectionDetailsAboveTableActions = ({
   resetRowSelection: () => void;
   selectedRowIds: string[];
 }) => {
-  const { id } = useParams({ from: '/_protected/collections/$id' });
-  const collectionId = Number(id);
+  const { collectionId } = useCollectionDetailsRouteData();
 
   const { user } = useAuth();
 
@@ -178,7 +178,7 @@ export const CollectionDetailsAboveTableActions = ({
       </div>
 
       {showStatsButton && (
-        <Link params={{ id }} to="/collections/$id/stats">
+        <Link params={{ id: String(collectionId) }} to="/collections/$id/stats">
           <Button icon={<InsightsIcon />} text="Stats" variant="mono" />
         </Link>
       )}

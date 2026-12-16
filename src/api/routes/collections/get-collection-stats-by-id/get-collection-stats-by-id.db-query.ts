@@ -9,6 +9,7 @@ import { collectionItemsTable } from '#/api/db/db-tables-schema';
 
 import type { GetCollectionStatsByIdRequestArgsDef } from './get-collection-stats-by-id.types';
 
+import { sortCustomFieldsByOrder } from '../../custom-fields/helpers/sort-custom-fields-by-order';
 import { formatCollection } from '../get-paginated-collections/get-paginated-collections.db-query';
 
 export const getCollectionStatsByIdDbQuery = async ({
@@ -198,7 +199,7 @@ export const getCollectionStatsByIdDbQuery = async ({
         }
       });
 
-    const sortedCustomFields = _.sortBy(formattedCustomFields, ['order']);
+    const sortedCustomFields = sortCustomFieldsByOrder(formattedCustomFields);
 
     const trueLabel = getBooleanLabel(true);
     const falseLabel = getBooleanLabel(false);

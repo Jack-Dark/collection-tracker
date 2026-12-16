@@ -2,7 +2,7 @@ import type { RouteComponent } from '@tanstack/react-router';
 
 import { useForm } from '@tanstack/react-form';
 import { useAppHotkeys, useHotkeys } from '@tanstack/react-hotkeys';
-import { getRouteApi, useBlocker, useParams } from '@tanstack/react-router';
+import { getRouteApi, useBlocker } from '@tanstack/react-router';
 import { useLayoutEffect } from 'react';
 
 import type { CreateCollectionItemsRequestArgsDef } from '#/api/routes/collection-items/create-collection-item/create-collection-item.types';
@@ -29,6 +29,7 @@ import {
   useLastAddedCustomFieldValues,
 } from './CollectionDetailsPage.form';
 import { CollectionDetailsTable } from './components/CollectionDetailsTable';
+import { useCollectionDetailsRouteData } from './hooks/use-collection-details-route-data';
 import { useEditingCollectionItemsRowIds } from './hooks/use-editing-collection-items-row-ids';
 
 export const CollectionDetailsPage: RouteComponent = () => {
@@ -45,9 +46,7 @@ export const CollectionDetailsPage: RouteComponent = () => {
 };
 
 export const useCollectionDetailsForm = () => {
-  const { id } = useParams({ from: '/_protected/collections/$id' });
-
-  const collectionId = Number(id);
+  const { collectionId } = useCollectionDetailsRouteData();
 
   const { onInterceptRequest } = useSpinner();
   const { notifyWarning } = useNotifications();
