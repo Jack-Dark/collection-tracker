@@ -145,7 +145,6 @@ export const ComboboxField = <
           // ? filter out any previously creatable items
           return !creatable;
         });
-        const creatableIndex = -1;
 
         const trimmedQuery = query.trim();
         const normalizedQuery = getNormalizedValue(query);
@@ -180,10 +179,10 @@ export const ComboboxField = <
                 query,
               })
             ) {
-              newDisplayItems.splice(creatableIndex, 0, creatableItem);
+              newDisplayItems.push(creatableItem);
             }
           } else {
-            newDisplayItems.splice(creatableIndex, 0, creatableItem);
+            newDisplayItems.push(creatableItem);
           }
         }
 
