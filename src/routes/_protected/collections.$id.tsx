@@ -27,7 +27,7 @@ export const Route = createFileRoute('/_protected/collections/$id')({
   head: ({ loaderData }) => {
     return {
       meta: createMetaTags({
-        title: `${loaderData ? `${loaderData.collectionName} (${loaderData.totalRecords})` : 'Collection Details'}: Collection Tracker`,
+        title: `${loaderData ? `${loaderData.collectionName} (${loaderData.totalRecords.toLocaleString()})` : 'Collection Details'}: Collection Tracker`,
       }),
     };
   },

@@ -37,7 +37,7 @@ export const CollectionDetailsPage: RouteComponent = () => {
 
   return (
     <PageWrapper
-      title={`${data.collection?.name || '-'} (${data.pagination.totalRecords ?? 0})`}
+      title={`${data.collection?.name || '-'} (${data.pagination.totalRecords.toLocaleString() ?? 0})`}
       wideOnMobile
     >
       <CollectionDetailsTable />

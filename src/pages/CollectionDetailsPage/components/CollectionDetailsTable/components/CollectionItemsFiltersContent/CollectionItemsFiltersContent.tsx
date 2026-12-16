@@ -4,6 +4,7 @@ import { Slider } from '@base-ui/react';
 import InfoIcon from '@mui/icons-material/Info';
 import { useSearch } from '@tanstack/react-router';
 import { createStore } from '@tanstack/react-store';
+import _ from 'lodash';
 import { useLayoutEffect, useMemo } from 'react';
 
 import type { GetFiltersForCollectionResponseDef } from '#/api/routes/collections/get-filters-for-collection/get-filters-for-collection.types';
@@ -23,13 +24,14 @@ import type {
 } from '../../hooks/use-collection-details-filters-props';
 
 type FiltersBlockPropsDef = PropsWithChildren<{
+  hideReset: boolean;
   label: string | null;
   onReset: () => void;
   popoverMsg?: string;
 }>;
 
 const FiltersBlock = (props: FiltersBlockPropsDef) => {
-  const { children, label, onReset, popoverMsg } = props;
+  const { children, hideReset, label, onReset, popoverMsg } = props;
 
   return (
     <div className="grid gap-1">
@@ -51,13 +53,15 @@ const FiltersBlock = (props: FiltersBlockPropsDef) => {
           )}
         </h5>
 
-        <Button
-          className="font-normal"
-          onClick={onReset}
-          size="xs"
-          text="Reset"
-          variant="ghost"
-        />
+        {!hideReset && (
+          <Button
+            className="font-normal"
+            onClick={onReset}
+            size="xs"
+            text="Reset"
+            variant="ghost"
+          />
+        )}
       </div>
 
       {children}
@@ -70,7 +74,7 @@ type CollectionDetailsFiltersContentPropsDef = {
   form: CollectionItemsFiltersFormDef;
 };
 
-const getAdjustedRange = (range: {
+export const getAdjustedRange = (range: {
   max: number | undefined;
   min: number | undefined;
 }) => {
@@ -248,6 +252,7 @@ const CustomFieldBooleanFilter = (props: {
 
           return (
             <FiltersBlock
+              hideReset={_.isEqual(value.value, null)}
               key={customField.id}
               label={customField.name}
               onReset={() => {
@@ -294,7 +299,7 @@ const CustomFieldNumberFilter = (props: {
           // ? deconstructed to solve type errors
           const { value } = field;
 
-          const range = getAdjustedRange({
+          const adjustedRange = getAdjustedRange({
             max: value.rangeMax,
             min: value.rangeMin,
           });
@@ -303,15 +308,17 @@ const CustomFieldNumberFilter = (props: {
 
           return isMinEqualToMax ? null : (
             <FiltersBlock
+              hideReset={_.isEqual(
+                { rangeMax: value.rangeMax, rangeMin: value.rangeMin },
+                { rangeMax: adjustedRange.max, rangeMin: adjustedRange.min },
+              )}
               key={customField.id}
               label={customField.name}
               onReset={() => {
                 field.handleChange({
-                  items: undefined,
-                  rangeMax: undefined,
-                  rangeMin: undefined,
-                  type: customField.type,
-                  value: undefined,
+                  ...value,
+                  rangeMax: adjustedRange.max,
+                  rangeMin: adjustedRange.min,
                 });
               }}
               popoverMsg={`If at the maximum range, items with undefined ${customField.name} will be returned.`}
@@ -323,26 +330,24 @@ const CustomFieldNumberFilter = (props: {
                 name={field.name}
               >
                 <span className="text-sm">
-                  {(value.rangeMin ?? range.min) ===
-                  (value.rangeMax ?? range.max)
+                  {(value.rangeMin ?? adjustedRange.min) ===
+                  (value.rangeMax ?? adjustedRange.max)
                     ? value.rangeMin
-                    : `${value.rangeMin ?? range.min} - ${value.rangeMax ?? range.max}`}
+                    : `${value.rangeMin ?? adjustedRange.min} - ${value.rangeMax ?? adjustedRange.max}`}
                 </span>
                 <Slider.Root
-                  max={range?.max}
-                  min={range?.min}
+                  max={adjustedRange?.max}
+                  min={adjustedRange?.min}
                   onValueChange={([min, max]) => {
                     field.handleChange({
                       ...value,
-                      items: undefined,
                       rangeMax: max,
                       rangeMin: min,
-                      value: undefined,
                     });
                   }}
                   value={[
-                    value.rangeMin ?? range.min,
-                    value.rangeMax ?? range.max,
+                    value.rangeMin ?? adjustedRange.min,
+                    value.rangeMax ?? adjustedRange.max,
                   ]}
                 >
                   <Slider.Control className="py-2 cursor-pointer data-dragging:cursor-grabbing">
@@ -362,8 +367,8 @@ const CustomFieldNumberFilter = (props: {
                   </Slider.Control>
                 </Slider.Root>
                 <div className="flex justify-between text-theme-t2">
-                  <span className="text-sm">{range?.min}</span>
-                  <span className="text-sm">{range?.max}</span>
+                  <span className="text-sm">{adjustedRange?.min}</span>
+                  <span className="text-sm">{adjustedRange?.max}</span>
                 </div>
               </FieldWrapper>
             </FiltersBlock>
@@ -390,8 +395,11 @@ const CustomFieldStringFilter = (props: {
               {(field) => {
                 // ? if statement is really just for type inference
                 if (Array.isArray(field.value)) {
+                  const { value } = field;
+
                   return (
                     <FiltersBlock
+                      hideReset={_.isEqual(value, [])}
                       key={customField.id}
                       label={customField.name}
                       onReset={() => {
@@ -413,7 +421,7 @@ const CustomFieldStringFilter = (props: {
                           field.handleChange(formattedValues);
                         }}
                         placeholder="Select..."
-                        value={field.value.map((value) => {
+                        value={value.map((value) => {
                           return { label: value, value };
                         })}
                       />

@@ -9,6 +9,8 @@ import type { FiltersButtonPropsDef } from '#/components/Table/components/Filter
 
 import { collectionDetailsFiltersSchema } from '#/api/routes/collections/get-collection-details-by-id/get-collection-details-by-id.schema';
 
+import { getAdjustedRange } from '../../components/CollectionItemsFiltersContent';
+
 export type CollectionItemsFilterValueSchemaDef = z.output<
   typeof collectionDetailsFilterValueSchema
 >;
@@ -39,6 +41,23 @@ export type CollectionItemsFiltersFormDef = ReactFormType<
   typeof collectionItemsFiltersFormOptions
 >;
 
+const isValidRange = (props: {
+  rangeMax: number | undefined;
+  rangeMin: number | undefined;
+}) => {
+  const { rangeMax, rangeMin } = props;
+
+  const isInvalidMin = isNaN(Number(rangeMin));
+  const isInvalidMax = isNaN(Number(rangeMax));
+
+  if (isInvalidMin || isInvalidMax) {
+    return false;
+  }
+  const adjustedRange = getAdjustedRange({ max: rangeMax, min: rangeMin });
+
+  return rangeMin !== adjustedRange.min || rangeMax !== adjustedRange.max;
+};
+
 export const getIsFilterValueApplied = (
   filterValue: CollectionItemsFilterValueSchemaDef,
 ) => {
@@ -46,8 +65,7 @@ export const getIsFilterValueApplied = (
 
   return (
     !!items?.length ||
-    !!rangeMax ||
-    !!rangeMin ||
+    isValidRange({ rangeMax, rangeMin }) ||
     (value !== null && value !== undefined)
   );
 };

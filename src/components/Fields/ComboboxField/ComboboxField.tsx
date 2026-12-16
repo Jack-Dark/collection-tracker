@@ -362,11 +362,13 @@ export const ComboboxField = <
             sideOffset={4}
           >
             <Combobox.Popup>
-              {!allowCreatable && (
-                <Combobox.Empty className="bg-theme-surface-1 dark:bg-theme-surface-2 text-theme-t1 border border-theme-divider-2 py-2 rounded-full shadow-lg max-h-100 overflow-auto">
-                  <div className="p-2 text-theme-t2">No matches</div>
-                </Combobox.Empty>
-              )}
+              <Combobox.Empty>
+                {!allowCreatable && (
+                  <div className="bg-theme-surface-1 dark:bg-theme-surface-2 border border-theme-divider-2 py-2 rounded-full shadow-lg max-h-100 overflow-auto p-2 text-theme-t2">
+                    No matches
+                  </div>
+                )}
+              </Combobox.Empty>
               <Combobox.List className="bg-theme-surface-1 dark:bg-theme-surface-2 text-theme-t1 border border-theme-divider-2 dark:border-theme-divider-3 py-2 rounded-sm shadow-lg max-h-100 overflow-auto data-empty:hidden">
                 {(listItem: TValue) => {
                   return listItem ? (

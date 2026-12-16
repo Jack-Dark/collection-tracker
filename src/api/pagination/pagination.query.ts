@@ -2,17 +2,19 @@ import type { PaginationMetadata } from './pagination.types';
 
 export const getPaginationMetadataQuery = (props: {
   currentPage: number;
+  matchingRecords: number;
   pageSize: number;
   totalRecords: number;
 }) => {
-  const { currentPage, pageSize, totalRecords } = props;
+  const { currentPage, matchingRecords, pageSize, totalRecords } = props;
 
-  const totalPages = Math.ceil(totalRecords / pageSize);
+  const totalPages = Math.ceil(matchingRecords / pageSize);
 
   const metadata: PaginationMetadata = {
     currentPage,
     hasNextPage: currentPage < totalPages,
     hasPrevPage: currentPage > 1,
+    matchingRecords,
     pageSize,
     totalPages,
     totalRecords,

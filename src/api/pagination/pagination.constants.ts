@@ -19,6 +19,7 @@ export const getPaginationMetadataDefaults = (limit: number = 100) => {
     currentPage: 1,
     hasNextPage: false,
     hasPrevPage: false,
+    matchingRecords: 0,
     pageSize: limit,
     totalPages: 1,
     totalRecords: 0,
